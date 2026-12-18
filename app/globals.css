@@ -30,6 +30,7 @@
   --color-muted-foreground: var(--muted);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-brand-accent: var(--brand-accent);
 
   /* Status colors */
   --color-success: var(--success);
@@ -77,110 +78,114 @@
 }
 
 :root {
-  /* Required Light Theme Tokens */
-  --background: #ffffff;
-  --surface: #f8fafc;
-  --foreground: #0f172a;
-  --muted: #64748b;
-  --primary: #059669;
-  --primary-hover: #047857;
-  --border: #e2e8f0;
-  --success: #16a34a;
-  --warning: #d97706;
+  /* Green + Warm Neutral Light Theme */
+  --background: #f5f8f5;
+  --surface: #ffffff;
+  --foreground: #172b24;
+  --muted: #52675e;
+  --primary: #087f5b;
+  --primary-hover: #066649;
+  --brand-accent: #10a37f;
+  --border: #e1eae4;
+  --success: #15803d;
+  --warning: #b45309;
   --destructive: #dc2626;
 
   /* Semantic pairings for shadcn/ui */
-  --card: var(--surface);
+  --card: #ffffff;
   --card-foreground: var(--foreground);
-  --popover: var(--background);
+  --popover: #ffffff;
   --popover-foreground: var(--foreground);
   --primary-foreground: #ffffff;
-  --secondary: var(--surface);
+  --secondary: #ebf2ed;
   --secondary-foreground: var(--foreground);
-  --muted-surface: #f1f5f9;
-  --accent: #ecfdf5;
+  --muted-surface: #ebf2ed;
+  --accent: #e6f4ef;
   --accent-foreground: #065f46;
   --success-foreground: #ffffff;
   --warning-foreground: #ffffff;
   --destructive-foreground: #ffffff;
   --input: var(--border);
-  --ring: var(--primary);
+  --ring: var(--brand-accent);
 
   /* Radii & Shadows */
   --radius: 0.75rem;
   --radius-button: 0.625rem;
   --radius-card: 0.75rem;
-  --shadow-subtle: 0 1px 2px 0 rgb(15 23 42 / 0.05);
-  --shadow-elevated: 0 4px 12px -2px rgb(15 23 42 / 0.08),
-    0 2px 4px -2px rgb(15 23 42 / 0.04);
+  --shadow-subtle: 0 1px 2px 0 rgb(23 43 36 / 0.04),
+    0 1px 3px 0 rgb(23 43 36 / 0.04);
+  --shadow-elevated: 0 10px 25px -5px rgb(23 43 36 / 0.08),
+    0 4px 10px -4px rgb(23 43 36 / 0.04);
 
   /* Charts */
-  --chart-1: #059669;
-  --chart-2: #0284c7;
-  --chart-3: #d97706;
-  --chart-4: #7c3aed;
-  --chart-5: #64748b;
+  --chart-1: #087f5b;
+  --chart-2: #10a37f;
+  --chart-3: #b45309;
+  --chart-4: #0f766e;
+  --chart-5: #52675e;
 
   /* Sidebar */
-  --sidebar: var(--surface);
+  --sidebar: #ffffff;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #ecfdf5;
-  --sidebar-accent-foreground: #065f46;
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 }
 
 .dark {
-  /* Required Dark Theme Tokens */
-  --background: #0b1220;
-  --surface: #111c2e;
-  --foreground: #f1f5f9;
-  --muted: #94a3b8;
-  --primary: #34d399;
-  --primary-hover: #10b981;
-  --border: #263449;
+  /* Green + Warm Neutral Dark Theme */
+  --background: #0a1411;
+  --surface: #111f1a;
+  --foreground: #e9f2ee;
+  --muted: #93aba1;
+  --primary: #10a37f;
+  --primary-hover: #14b88f;
+  --brand-accent: #34d399;
+  --border: #1f352d;
   --success: #4ade80;
   --warning: #fbbf24;
   --destructive: #f87171;
 
   /* Semantic pairings for shadcn/ui */
-  --card: var(--surface);
+  --card: #111f1a;
   --card-foreground: var(--foreground);
-  --popover: var(--surface);
+  --popover: #111f1a;
   --popover-foreground: var(--foreground);
-  --primary-foreground: #062e22;
-  --secondary: var(--surface);
+  --primary-foreground: #041d15;
+  --secondary: #162822;
   --secondary-foreground: var(--foreground);
-  --muted-surface: #18253b;
-  --accent: #132d2b;
+  --muted-surface: #162822;
+  --accent: #143329;
   --accent-foreground: #6ee7b7;
   --success-foreground: #052e16;
   --warning-foreground: #271502;
   --destructive-foreground: #2a0a0a;
   --input: var(--border);
-  --ring: var(--primary);
+  --ring: var(--brand-accent);
 
   /* Shadows */
-  --shadow-subtle: 0 1px 2px 0 rgb(2 6 23 / 0.35);
-  --shadow-elevated: 0 6px 16px -4px rgb(2 6 23 / 0.5),
-    0 2px 6px -2px rgb(2 6 23 / 0.35);
+  --shadow-subtle: 0 1px 2px 0 rgb(0 0 0 / 0.3),
+    0 1px 3px 0 rgb(0 0 0 / 0.25);
+  --shadow-elevated: 0 12px 28px -6px rgb(0 0 0 / 0.45),
+    0 4px 12px -4px rgb(0 0 0 / 0.35);
 
   /* Charts */
-  --chart-1: #34d399;
-  --chart-2: #38bdf8;
+  --chart-1: #10a37f;
+  --chart-2: #34d399;
   --chart-3: #fbbf24;
-  --chart-4: #a78bfa;
-  --chart-5: #94a3b8;
+  --chart-4: #2dd4bf;
+  --chart-5: #93aba1;
 
   /* Sidebar */
-  --sidebar: var(--surface);
+  --sidebar: #111f1a;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: #062e22;
-  --sidebar-accent: #132d2b;
-  --sidebar-accent-foreground: #6ee7b7;
+  --sidebar-primary-foreground: #041d15;
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 }
