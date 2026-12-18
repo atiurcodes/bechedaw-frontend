@@ -1,6 +1,7 @@
 import { Geist_Mono, Inter } from "next/font/google"
 
 import "./globals.css"
+import { Footer } from "@/components/layout/footer"
 import { Navbar } from "@/components/layout/navbar"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
@@ -33,10 +34,11 @@ export default function RootLayout({
         "font-sans"
       )}
     >
-      <body className="min-h-svh bg-background text-foreground">
+      <body className="flex min-h-svh flex-col bg-background text-foreground">
         <ThemeProvider>
           <Navbar />
-          {children}
+          <div className="flex-1">{children}</div>
+          <Footer />
         </ThemeProvider>
       </body>
     </html>
