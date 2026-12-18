@@ -1,13 +1,23 @@
 "use client"
 
 import * as React from "react"
-import { useState } from "react"
 import Link from "next/link"
-import { ArrowRight, CheckCircle2, Info, Mail, ShoppingBag, Store, User } from "lucide-react"
+import { useRouter } from "next/navigation"
+import {
+  ArrowRight,
+  CheckCircle2,
+  Info,
+  Loader2,
+  Mail,
+  ShoppingBag,
+  Store,
+  User,
+} from "lucide-react"
 
 import { GoogleAuthButton } from "@/components/auth/google-auth-button"
 import { PasswordInput } from "@/components/auth/password-input"
 import { Button } from "@/components/ui/button"
+import { authClient } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
 type RegistrationRole = "user" | "seller"
@@ -44,17 +54,25 @@ interface RegisterErrors {
 }
 
 export function RegisterForm() {
-  const [role, setRole] = useState<RegistrationRole>("user")
-  const [fullName, setFullName] = useState("")
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [confirmPassword, setConfirmPassword] = useState("")
-  const [acceptedTerms, setAcceptedTerms] = useState(false)
-  const [errors, setErrors] = useState<RegisterErrors>({})
-  const [submittedNotice, setSubmittedNotice] = useState(false)
+  const router = useRouter()
+  const [role, setRole] = React.useState<RegistrationRole>("user")
+  const [fullName, setFullName] = React.useState("")
+  const [email, setEmail] = React.useState("")
+  const [password, setPassword] = React.useState("")
+  const [confirmPassword, setConfirmPassword] = React.useState("")
+  const [acceptedTerms, setAcceptedTerms] = React.useState(false)
+  const [errors, setErrors] = React.useState<RegisterErrors>({})
+  const [apiError, setApiError] = React.useState<string | null>(null)
+  const [successMessage, setSuccessMessage] = React.useState<string | null>(
+    null
+  )
+  const [isSubmitting, setIsSubmitting] = React.useState(false)
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setApiError(null)
+    setSuccessMessage(null)
+
     const nextErrors: RegisterErrors = {}
 
     if (!fullName.trim() || fullName.trim().length < 2) {
@@ -80,12 +98,43 @@ export function RegisterForm() {
 
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) {
-      setSubmittedNotice(false)
       return
     }
 
-    // UI-only: authentication integration will be connected later
-    setSubmittedNotice(true)
+    setIsSubmitting(true)
+    try {
+      const payload = {
+        name: fullName.trim(),
+        email: email.trim(),
+        password,
+        role,
+      } as Parameters<typeof authClient.signUp.email>[0] & {
+        role: RegistrationRole
+      }
+
+      const { error } = await authClient.signUp.email(payload)
+
+      if (error) {
+        setApiError(
+          error.message || "Registration failed. Please check your details."
+        )
+        return
+      }
+
+      setSuccessMessage(
+        role === "seller"
+          ? "Account created! Your seller account is pending admin approval."
+          : "Account created successfully! Redirecting..."
+      )
+      router.push("/")
+      router.refresh()
+    } catch {
+      setApiError(
+        "Unable to connect to the server. Please make sure the API is running."
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -102,7 +151,7 @@ export function RegisterForm() {
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {/* Account Role Selection */}
-        <fieldset className="space-y-2">
+        <fieldset className="space-y-2" disabled={isSubmitting}>
           <legend className="block text-sm font-medium text-foreground">
             Account Type
           </legend>
@@ -194,6 +243,7 @@ export function RegisterForm() {
               id="register-name"
               type="text"
               autoComplete="name"
+              disabled={isSubmitting}
               value={fullName}
               onChange={(e) => {
                 setFullName(e.target.value)
@@ -201,13 +251,13 @@ export function RegisterForm() {
                   setErrors((prev) => ({ ...prev, fullName: undefined }))
                 }
               }}
-              placeholder="Enter your full name"
+              placeholder="Arafat Rahman"
               aria-invalid={Boolean(errors.fullName)}
               aria-describedby={
                 errors.fullName ? "register-name-error" : undefined
               }
               className={cn(
-                "h-10 w-full rounded-[var(--radius-button)] border border-border bg-background pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-ring focus:outline-none",
+                "h-10 w-full rounded-[var(--radius-button)] border border-border bg-background pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-ring focus:outline-none disabled:opacity-60",
                 errors.fullName && "border-destructive focus:border-destructive"
               )}
             />
@@ -240,6 +290,7 @@ export function RegisterForm() {
               id="register-email"
               type="email"
               autoComplete="email"
+              disabled={isSubmitting}
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value)
@@ -253,7 +304,7 @@ export function RegisterForm() {
                 errors.email ? "register-email-error" : undefined
               }
               className={cn(
-                "h-10 w-full rounded-[var(--radius-button)] border border-border bg-background pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-ring focus:outline-none",
+                "h-10 w-full rounded-[var(--radius-button)] border border-border bg-background pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-ring focus:outline-none disabled:opacity-60",
                 errors.email && "border-destructive focus:border-destructive"
               )}
             />
@@ -281,6 +332,7 @@ export function RegisterForm() {
             <PasswordInput
               id="register-password"
               autoComplete="new-password"
+              disabled={isSubmitting}
               value={password}
               onChange={(e) => {
                 setPassword(e.target.value)
@@ -312,6 +364,7 @@ export function RegisterForm() {
             <PasswordInput
               id="register-confirm-password"
               autoComplete="new-password"
+              disabled={isSubmitting}
               value={confirmPassword}
               onChange={(e) => {
                 setConfirmPassword(e.target.value)
@@ -351,6 +404,7 @@ export function RegisterForm() {
             <input
               id="register-terms"
               type="checkbox"
+              disabled={isSubmitting}
               checked={acceptedTerms}
               onChange={(e) => {
                 setAcceptedTerms(e.target.checked)
@@ -386,20 +440,41 @@ export function RegisterForm() {
           )}
         </div>
 
-        {submittedNotice && (
+        {apiError && (
           <p
-            role="status"
-            className="rounded-[var(--radius-button)] border border-border bg-accent px-3.5 py-2.5 text-xs font-medium text-accent-foreground"
+            role="alert"
+            className="rounded-[var(--radius-button)] border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
           >
-            Form validated for{" "}
-            {role === "seller" ? "Seller (pending approval)" : "Buyer"} account.
-            Account registration will be connected in the next phase.
+            {apiError}
           </p>
         )}
 
-        <Button type="submit" size="lg" className="w-full font-semibold">
-          <span>Create Account</span>
-          <ArrowRight className="size-4" aria-hidden="true" />
+        {successMessage && (
+          <p
+            role="status"
+            className="rounded-[var(--radius-button)] border border-success/30 bg-success/10 px-3.5 py-2.5 text-xs font-medium text-success"
+          >
+            {successMessage}
+          </p>
+        )}
+
+        <Button
+          type="submit"
+          size="lg"
+          disabled={isSubmitting}
+          className="w-full font-semibold"
+        >
+          {isSubmitting ? (
+            <>
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              <span>Creating Account...</span>
+            </>
+          ) : (
+            <>
+              <span>Create Account</span>
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </>
+          )}
         </Button>
       </form>
 
