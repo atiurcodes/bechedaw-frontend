@@ -88,7 +88,9 @@ export default function UserDashboardOverview() {
   React.useEffect(() => {
     let cancelled = false
 
-    apiFetch<UserStats>("/api/analytics/user")
+    apiFetch<UserStats>("/api/analytics/user", {
+      requireAuth: true,
+    })
       .then((res) => {
         if (cancelled) return
         setStats(res.data)
