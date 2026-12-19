@@ -1,4 +1,4 @@
-export type ListingCondition = "New" | "Used"
+export type ListingCondition = "New" | "Like New" | "Used" | "Refurbished"
 
 export interface ProductListing {
   id: string

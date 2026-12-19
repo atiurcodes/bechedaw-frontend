@@ -16,7 +16,7 @@ function formatBdtPrice(amount: number): string {
 }
 
 export function ProductCard({ listing, className }: ProductCardProps) {
-  const isNew = listing.condition === "New"
+  const isNew = listing.condition === "New" || listing.condition === "Like New"
 
   return (
     <article
@@ -43,10 +43,10 @@ export function ProductCard({ listing, className }: ProductCardProps) {
 
           <span
             className={cn(
-              "rounded-[var(--radius-button)] border px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur-xs",
+              "rounded-[var(--radius-button)] border px-2.5 py-1 text-xs font-semibold shadow-sm",
               isNew
-                ? "border-success/30 bg-success/15 text-success"
-                : "border-border bg-card/95 text-foreground"
+                ? "border-success bg-success text-success-foreground"
+                : "border-border bg-card/95 text-foreground backdrop-blur-xs"
             )}
           >
             {listing.condition}
