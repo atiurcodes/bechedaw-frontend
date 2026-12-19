@@ -2,11 +2,13 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowRight, Mail } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { ArrowRight, Loader2, Mail } from "lucide-react"
 
 import { GoogleAuthButton } from "@/components/auth/google-auth-button"
 import { PasswordInput } from "@/components/auth/password-input"
 import { Button } from "@/components/ui/button"
+import { authClient } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
 interface LoginErrors {
@@ -15,14 +17,22 @@ interface LoginErrors {
 }
 
 export function LoginForm() {
+  const router = useRouter()
   const [email, setEmail] = React.useState("")
   const [password, setPassword] = React.useState("")
   const [rememberMe, setRememberMe] = React.useState(false)
   const [errors, setErrors] = React.useState<LoginErrors>({})
-  const [submittedNotice, setSubmittedNotice] = React.useState(false)
+  const [apiError, setApiError] = React.useState<string | null>(null)
+  const [successMessage, setSuccessMessage] = React.useState<string | null>(
+    null
+  )
+  const [isSubmitting, setIsSubmitting] = React.useState(false)
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setApiError(null)
+    setSuccessMessage(null)
+
     const nextErrors: LoginErrors = {}
 
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -34,12 +44,34 @@ export function LoginForm() {
 
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) {
-      setSubmittedNotice(false)
       return
     }
 
-    // UI-only: authentication integration will be connected later
-    setSubmittedNotice(true)
+    setIsSubmitting(true)
+    try {
+      const { error } = await authClient.signIn.email({
+        email: email.trim(),
+        password,
+        rememberMe,
+      })
+
+      if (error) {
+        setApiError(
+          error.message || "Invalid email or password. Please try again."
+        )
+        return
+      }
+
+      setSuccessMessage("Signed in successfully! Redirecting...")
+      router.push("/")
+      router.refresh()
+    } catch {
+      setApiError(
+        "Unable to connect to the server. Please make sure the API is running."
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -72,6 +104,7 @@ export function LoginForm() {
               id="login-email"
               type="email"
               autoComplete="email"
+              disabled={isSubmitting}
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value)
@@ -81,7 +114,7 @@ export function LoginForm() {
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? "login-email-error" : undefined}
               className={cn(
-                "h-10 w-full rounded-[var(--radius-button)] border border-border bg-background pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-ring focus:outline-none",
+                "h-10 w-full rounded-[var(--radius-button)] border border-border bg-background pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-ring focus:outline-none disabled:opacity-60",
                 errors.email && "border-destructive focus:border-destructive"
               )}
             />
@@ -116,6 +149,7 @@ export function LoginForm() {
           <PasswordInput
             id="login-password"
             autoComplete="current-password"
+            disabled={isSubmitting}
             value={password}
             onChange={(e) => {
               setPassword(e.target.value)
@@ -146,6 +180,7 @@ export function LoginForm() {
             <input
               id="login-remember"
               type="checkbox"
+              disabled={isSubmitting}
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
               className="size-4 rounded border-border accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -154,19 +189,41 @@ export function LoginForm() {
           </label>
         </div>
 
-        {submittedNotice && (
+        {apiError && (
           <p
-            role="status"
-            className="rounded-[var(--radius-button)] border border-border bg-accent px-3.5 py-2.5 text-xs font-medium text-accent-foreground"
+            role="alert"
+            className="rounded-[var(--radius-button)] border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
           >
-            Form validated. Authentication integration will be connected in the
-            next phase.
+            {apiError}
           </p>
         )}
 
-        <Button type="submit" size="lg" className="w-full font-semibold">
-          <span>Sign In</span>
-          <ArrowRight className="size-4" aria-hidden="true" />
+        {successMessage && (
+          <p
+            role="status"
+            className="rounded-[var(--radius-button)] border border-success/30 bg-success/10 px-3.5 py-2.5 text-xs font-medium text-success"
+          >
+            {successMessage}
+          </p>
+        )}
+
+        <Button
+          type="submit"
+          size="lg"
+          disabled={isSubmitting}
+          className="w-full font-semibold"
+        >
+          {isSubmitting ? (
+            <>
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              <span>Signing In...</span>
+            </>
+          ) : (
+            <>
+              <span>Sign In</span>
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </>
+          )}
         </Button>
       </form>
 

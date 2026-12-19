@@ -251,7 +251,7 @@ export function RegisterForm() {
                   setErrors((prev) => ({ ...prev, fullName: undefined }))
                 }
               }}
-              placeholder="Arafat Rahman"
+              placeholder="Enter your name"
               aria-invalid={Boolean(errors.fullName)}
               aria-describedby={
                 errors.fullName ? "register-name-error" : undefined
