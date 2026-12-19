@@ -126,21 +126,36 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     label: "Profile",
+    href: "/dashboard/seller/profile",
+    icon: <Settings className="size-4" />,
+    roles: ["seller"],
+  },
+  {
+    label: "Profile",
     href: "/dashboard/profile",
     icon: <Settings className="size-4" />,
-    roles: ["user", "seller", "admin"],
+    roles: ["user", "admin"],
   },
 ]
 
-function getDashboardHome(role: string): string {
-  switch (role) {
-    case "admin":
-      return "/dashboard/admin"
-    case "seller":
-      return "/dashboard/seller"
-    default:
-      return "/dashboard/user"
+// Longest matching href wins, so nested routes (e.g. /dashboard/seller/listings/create)
+// highlight their own item instead of every ancestor including Overview.
+function findActiveNav(
+  pathname: string,
+  nav: NavItem[]
+): NavItem | undefined {
+  let active: NavItem | undefined
+  for (const item of nav) {
+    if (
+      pathname === item.href ||
+      pathname.startsWith(`${item.href}/`)
+    ) {
+      if (!active || item.href.length > active.href.length) {
+        active = item
+      }
+    }
   }
+  return active
 }
 
 export function DashboardShell({
@@ -186,7 +201,7 @@ export function DashboardShell({
   const filteredNav = NAV_ITEMS.filter((item) =>
     item.roles.includes(role)
   )
-  const dashboardHome = getDashboardHome(role)
+  const activeNav = findActiveNav(pathname, filteredNav)
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -243,10 +258,7 @@ export function DashboardShell({
 
           <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
             {filteredNav.map((item) => {
-              const isActive =
-                item.href === dashboardHome
-                  ? pathname === item.href
-                  : pathname.startsWith(item.href)
+              const isActive = item.href === activeNav?.href
               return (
                 <Link
                   key={item.href}
@@ -292,8 +304,7 @@ export function DashboardShell({
               <Menu className="size-5 text-muted-foreground" />
             </button>
             <h1 className="text-sm font-semibold text-foreground">
-              {filteredNav.find((i) => pathname.startsWith(i.href))
-                ?.label || "Dashboard"}
+              {activeNav?.label || "Dashboard"}
             </h1>
           </div>
 
