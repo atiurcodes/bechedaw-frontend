@@ -138,9 +138,15 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     label: "Profile",
+    href: "/dashboard/user/profile",
+    icon: <Settings className="size-4" />,
+    roles: ["user"],
+  },
+  {
+    label: "Profile",
     href: "/dashboard/profile",
     icon: <Settings className="size-4" />,
-    roles: ["user", "admin"],
+    roles: ["admin"],
   },
 ]
 
