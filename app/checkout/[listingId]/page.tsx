@@ -78,7 +78,7 @@ export default function CheckoutPage() {
     if (!session?.user) return
     let cancelled = false
 
-    apiFetch<ExistingOrder[]>("/api/orders/mine", { requireAuth: true })
+    apiFetch<ExistingOrder[]>("/api/orders/my-orders", { requireAuth: true })
       .then((result) => {
         if (cancelled) return
         const match = result.data.find((order) => {

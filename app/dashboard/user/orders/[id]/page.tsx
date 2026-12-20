@@ -19,6 +19,7 @@ import {
 import { PageHeader } from "@/components/dashboard/page-header"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { apiFetch, ApiError } from "@/lib/api-client"
+import { orderStatusUrl } from "@/lib/order-actions"
 import { useSession } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
@@ -110,7 +111,7 @@ export default function OrderDetailsPage() {
     setActionLoading(true)
     setNotice(null)
     try {
-      await apiFetch(`/api/orders/${params.id}/status`, {
+      await apiFetch(orderStatusUrl(params.id, status), {
         method: "PATCH",
         body: { status },
         requireAuth: true,

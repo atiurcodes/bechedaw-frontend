@@ -19,9 +19,13 @@ export interface AccountUser {
 
 interface AccountDetails extends AccountUser {
   phone?: string
+  address?: string
   businessName?: string
   businessDescription?: string
   emailVerified?: boolean
+  orders: OrderRow[]
+  sales: OrderRow[]
+  listings: ListingRow[]
 }
 
 interface OrderRow {
@@ -139,8 +143,6 @@ export function AccountDetailsDialog({
   onClose: () => void
 }) {
   const [details, setDetails] = React.useState<AccountDetails | null>(null)
-  const [orders, setOrders] = React.useState<OrderRow[]>([])
-  const [listings, setListings] = React.useState<ListingRow[]>([])
   const [status, setStatus] = React.useState<LoadStatus | null>(null)
   const [reloadKey, setReloadKey] = React.useState(0)
 
@@ -154,38 +156,16 @@ export function AccountDetailsDialog({
     if (!open || !userId || !loadKey) return
     let cancelled = false
 
-    const orderQuery =
-      kind === "seller" ? `sellerId=${userId}` : `buyerId=${userId}`
-
-    const tasks: Promise<void>[] = [
-      apiFetch<AccountDetails>(`/api/users/${userId}`, {
-        requireAuth: true,
-      }).then((res) => {
-        if (!cancelled) setDetails(res.data)
-      }),
-      apiFetch<OrderRow[]>(
-        `/api/orders/admin/all?${orderQuery}&limit=10`,
-        { requireAuth: true }
-      ).then((res) => {
-        if (!cancelled) setOrders(res.data)
-      }),
-    ]
-
-    if (kind === "seller") {
-      tasks.push(
-        apiFetch<ListingRow[]>(
-          `/api/listings/admin/all?sellerId=${userId}&limit=10`,
-          { requireAuth: true }
-        ).then((res) => {
-          if (!cancelled) setListings(res.data)
-        })
-      )
-    }
-
-    Promise.all(tasks)
-      .then(() => {
-        if (!cancelled)
+    // One enriched request: profile + orders (always) and, for sellers,
+    // their listings & sales — all embedded by GET /api/users/:id.
+    apiFetch<AccountDetails>(`/api/users/${userId}`, {
+      requireAuth: true,
+    })
+      .then((res) => {
+        if (!cancelled) {
+          setDetails(res.data)
           setStatus({ key: loadKey, state: "done" })
+        }
       })
       .catch((err: unknown) => {
         if (!cancelled)
@@ -207,8 +187,6 @@ export function AccountDetailsDialog({
   function handleClose() {
     setStatus(null)
     setDetails(null)
-    setOrders([])
-    setListings([])
     onClose()
   }
 
@@ -219,8 +197,16 @@ export function AccountDetailsDialog({
 
   if (!open || !user) return null
 
-  const profile: AccountDetails = details ?? user
+  const profile: AccountDetails = details ?? {
+    ...user,
+    orders: [],
+    sales: [],
+    listings: [],
+  }
   const isSeller = kind === "seller"
+  // Buyers see their purchases; sellers see their sales + listings.
+  const orders = isSeller ? profile.sales : profile.orders
+  const listings = profile.listings
 
   return (
     <div
@@ -314,6 +300,9 @@ export function AccountDetailsDialog({
                   />
                   {profile.phone ? (
                     <Field label="Phone" value={profile.phone} />
+                  ) : null}
+                  {profile.address ? (
+                    <Field label="Address" value={profile.address} />
                   ) : null}
                   {profile.businessName ? (
                     <div className="col-span-2 sm:col-span-3">

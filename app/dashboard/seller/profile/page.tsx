@@ -10,7 +10,8 @@ import {
 
 import { PageHeader } from "@/components/dashboard/page-header"
 import { Button } from "@/components/ui/button"
-import { authClient, useSession } from "@/lib/auth-client"
+import { apiFetch, ApiError } from "@/lib/api-client"
+import { useSession } from "@/lib/auth-client"
 
 interface SellerProfileUser {
   name?: string
@@ -72,34 +73,29 @@ function SellerProfileForm({ user }: { user: SellerProfileUser }) {
     setSuccess(null)
 
     try {
-      type UpdateUserInput = Parameters<
-        typeof authClient.updateUser
-      >[0]
-
-      const payload: Record<string, unknown> = {
-        name: form.name.trim(),
-        image: form.image.trim(),
-        businessName: form.businessName.trim(),
-        businessDescription: form.businessDescription.trim(),
-      }
-      if (form.phone.trim()) payload.phone = form.phone.trim()
-      if (form.address.trim()) payload.address = form.address.trim()
-
-      const result = await authClient.updateUser(
-        payload as UpdateUserInput
-      )
-
-      if (result.error) {
-        setError(
-          result.error.message || "Failed to update profile."
-        )
-        return
-      }
+      // Seller profile fields (incl. business info) live in our own user
+      // collection — save them via PATCH /api/users/me (spec endpoint).
+      await apiFetch("/api/users/me", {
+        method: "PATCH",
+        body: {
+          name: form.name.trim(),
+          image: form.image.trim(),
+          phone: form.phone.trim(),
+          address: form.address.trim(),
+          businessName: form.businessName.trim(),
+          businessDescription: form.businessDescription.trim(),
+        },
+        requireAuth: true,
+      })
 
       setSuccess("Seller profile updated successfully!")
       await refetch()
-    } catch {
-      setError("Failed to update profile. Please try again.")
+    } catch (err: unknown) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : "Failed to update profile. Please try again."
+      )
     } finally {
       setSaving(false)
     }

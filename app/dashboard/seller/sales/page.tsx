@@ -14,6 +14,7 @@ import {
 import { PageHeader } from "@/components/dashboard/page-header"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { apiFetch, ApiError } from "@/lib/api-client"
+import { orderStatusUrl } from "@/lib/order-actions"
 import { cn } from "@/lib/utils"
 
 interface SellerOrder {
@@ -54,7 +55,7 @@ export default function SellerSalesPage() {
   React.useEffect(() => {
     let cancelled = false
 
-    apiFetch<SellerOrder[]>("/api/orders/seller", {
+    apiFetch<SellerOrder[]>("/api/orders/my-sales", {
       requireAuth: true,
     })
       .then((res) => {
@@ -89,7 +90,7 @@ export default function SellerSalesPage() {
     setActionId(orderId)
     setNotice(null)
     try {
-      await apiFetch(`/api/orders/${orderId}/status`, {
+      await apiFetch(orderStatusUrl(orderId, status), {
         method: "PATCH",
         body: { status },
         requireAuth: true,

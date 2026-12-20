@@ -49,7 +49,7 @@ export default function MyOrdersPage() {
   React.useEffect(() => {
     let cancelled = false
 
-    apiFetch<Order[]>("/api/orders/mine", { requireAuth: true })
+    apiFetch<Order[]>("/api/orders/my-orders", { requireAuth: true })
       .then((res) => {
         if (cancelled) return
         setOrders(res.data)

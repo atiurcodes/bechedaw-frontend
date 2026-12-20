@@ -15,6 +15,7 @@ import { PageHeader } from "@/components/dashboard/page-header"
 import { Pagination } from "@/components/dashboard/data-table"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { apiFetch, ApiError } from "@/lib/api-client"
+import { orderStatusUrl } from "@/lib/order-actions"
 import type { ApiPaginationMeta } from "@/lib/api-client"
 import { cn } from "@/lib/utils"
 
@@ -97,7 +98,7 @@ export default function AdminOrdersPage() {
     params.set("page", String(page))
     params.set("limit", "20")
 
-    apiFetch<AdminOrder[]>(`/api/orders/admin/all?${params.toString()}`, {
+    apiFetch<AdminOrder[]>(`/api/orders?${params.toString()}`, {
       requireAuth: true,
     })
       .then((res) => {
@@ -140,7 +141,7 @@ export default function AdminOrdersPage() {
     setIsRefunding(true)
     setNotice(null)
     try {
-      await apiFetch(`/api/orders/${refundTarget._id}/status`, {
+      await apiFetch(orderStatusUrl(refundTarget._id, "refunded"), {
         method: "PATCH",
         body: { status: "refunded" },
         requireAuth: true,

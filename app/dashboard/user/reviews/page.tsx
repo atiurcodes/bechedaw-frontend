@@ -93,7 +93,7 @@ export default function MyReviewsPage() {
 
     Promise.allSettled([
       apiFetch<Review[]>("/api/reviews/mine", { requireAuth: true }),
-      apiFetch<Order[]>("/api/orders/mine", { requireAuth: true }),
+      apiFetch<Order[]>("/api/orders/my-orders", { requireAuth: true }),
     ])
       .then(([reviewsResult, ordersResult]) => {
         if (cancelled) return

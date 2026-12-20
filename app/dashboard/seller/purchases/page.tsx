@@ -49,7 +49,7 @@ export default function SellerPurchasesPage() {
   React.useEffect(() => {
     let cancelled = false
 
-    apiFetch<PurchaseOrder[]>("/api/orders/mine", {
+    apiFetch<PurchaseOrder[]>("/api/orders/my-orders", {
       requireAuth: true,
     })
       .then((res) => {
