@@ -90,7 +90,7 @@ export function AuthShell({ title, subtitle, badge, children }: AuthShellProps) 
                 href="/contact"
                 className="font-medium text-primary hover:underline"
               >
-                Contact BecheDaw Support
+                Contact Bechedaw Support
               </Link>
             </p>
           </aside>

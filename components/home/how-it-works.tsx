@@ -44,7 +44,7 @@ export function HowItWorks() {
             id="how-it-works-heading"
             className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
           >
-            How BecheDaw Works
+            How Bechedaw Works
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
             A clear, moderated workflow designed to make buying and selling
