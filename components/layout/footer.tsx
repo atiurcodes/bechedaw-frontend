@@ -28,7 +28,7 @@ const BUYER_LINKS: readonly FooterLink[] = [
 ] as const
 
 const SELLER_LINKS: readonly FooterLink[] = [
-  { label: "Start Selling", href: "/sell" },
+  { label: "Start Selling", href: "/become-seller" },
   { label: "Seller Dashboard", href: "/dashboard/seller" },
   { label: "Create Listing", href: "/dashboard/seller/listings/create" },
   { label: "My Sales", href: "/dashboard/seller/sales" },

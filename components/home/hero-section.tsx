@@ -92,7 +92,7 @@ export function HeroSection() {
             {/* Primary & Secondary CTAs */}
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
               <Link
-                href="/sell"
+                href="/become-seller"
                 className={cn(
                   buttonVariants({ variant: "default", size: "lg" }),
                   "h-11 px-6 text-sm font-semibold"

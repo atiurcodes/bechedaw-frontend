@@ -14,48 +14,9 @@ import {
 
 import { ProductCard } from "@/components/listings/product-card"
 import { Button } from "@/components/ui/button"
-import type { ListingCondition, ProductListing } from "@/data/mock-listings"
+import { mapToCardListing } from "@/lib/listing-card"
 import { apiFetch, type ApiPaginationMeta } from "@/lib/api-client"
-import type {
-  BackendCondition,
-  CategoryItem,
-  ListingItem,
-} from "@/types/marketplace"
-
-const CONDITION_LABELS: Record<BackendCondition, ListingCondition> = {
-  new: "New",
-  "like-new": "Like New",
-  used: "Used",
-  refurbished: "Refurbished",
-}
-
-function formatPostedDate(isoDate: string): string {
-  const date = new Date(isoDate)
-  if (Number.isNaN(date.getTime())) return "Recently"
-  return date.toLocaleDateString("en-BD", {
-    month: "short",
-    day: "numeric",
-  })
-}
-
-function mapToCardListing(item: ListingItem): ProductListing {
-  const categoryName =
-    typeof item.categoryId === "object" && item.categoryId !== null
-      ? item.categoryId.name
-      : "Marketplace"
-
-  return {
-    id: item._id,
-    title: item.title,
-    price: item.price,
-    location: item.location,
-    condition: CONDITION_LABELS[item.condition] ?? "Used",
-    postedAt: formatPostedDate(item.createdAt),
-    category: categoryName,
-    imageUrl: item.images[0] || "/images/listings/camera.svg",
-    imageAlt: item.title,
-  }
-}
+import type { CategoryItem, ListingItem } from "@/types/marketplace"
 
 interface FetchState {
   requestKey: string
