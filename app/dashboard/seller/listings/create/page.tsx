@@ -3,6 +3,7 @@
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { AlertCircle, ArrowLeft, CheckCircle2, X } from "lucide-react"
+import { toast } from "react-toastify"
 
 import { ErrorState, TableSkeleton } from "@/components/dashboard/dashboard-states"
 import { PageHeader } from "@/components/dashboard/page-header"
@@ -143,6 +144,7 @@ export default function CreateListingPage() {
         },
         requireAuth: true,
       })
+      toast.success("Listing created! It is pending admin approval.")
       router.push("/dashboard/seller/listings")
     } catch (err: unknown) {
       if (err instanceof ApiError && err.errors?.length) {
@@ -152,7 +154,7 @@ export default function CreateListingPage() {
         }
         setFieldErrors(errs)
       }
-      setError(
+      toast.error(
         err instanceof ApiError
           ? err.message
           : "Could not create listing."

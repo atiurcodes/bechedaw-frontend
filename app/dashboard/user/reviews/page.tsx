@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Star } from "lucide-react"
+import { toast } from "react-toastify"
 
 import {
   EmptyState,
@@ -86,7 +87,6 @@ export default function MyReviewsPage() {
   const [comment, setComment] = React.useState("")
   const [submitting, setSubmitting] = React.useState(false)
   const [formError, setFormError] = React.useState<string | null>(null)
-  const [notice, setNotice] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     let cancelled = false
@@ -145,13 +145,13 @@ export default function MyReviewsPage() {
         body: { orderId, rating, comment: comment.trim() },
         requireAuth: true,
       })
-      setNotice("Review submitted successfully!")
+      toast.success("Review submitted successfully!")
       setActiveOrderId(null)
       setComment("")
       setRating(5)
       setReloadKey((k) => k + 1)
     } catch (err: unknown) {
-      setFormError(
+      toast.error(
         err instanceof ApiError
           ? err.message
           : "Could not submit review."
@@ -192,15 +192,6 @@ export default function MyReviewsPage() {
         title="My Reviews"
         description="Reviews you've submitted and orders ready to review."
       />
-
-      {notice && (
-        <p
-          role="status"
-          className="rounded-[var(--radius-button)] border border-success/30 bg-success/10 px-4 py-3 text-sm font-medium text-success"
-        >
-          {notice}
-        </p>
-      )}
 
       {/* Ready to review */}
       <section className="space-y-3">

@@ -17,6 +17,7 @@ import {
   Star,
   Tag,
 } from "lucide-react"
+import { toast } from "react-toastify"
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import { apiFetch } from "@/lib/api-client"
@@ -51,7 +52,6 @@ export function ListingDetailsView({ listingId }: ListingDetailsViewProps) {
   const [reviews, setReviews] = React.useState<ReviewItem[]>([])
   const [selectedImage, setSelectedImage] = React.useState(0)
   const [wishlisted, setWishlisted] = React.useState(false)
-  const [wishlistNotice, setWishlistNotice] = React.useState<string | null>(null)
   const [isLoading, setIsLoading] = React.useState(true)
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null)
 
@@ -89,7 +89,6 @@ export function ListingDetailsView({ listingId }: ListingDetailsViewProps) {
   }, [listingId])
 
   async function handleWishlistToggle() {
-    setWishlistNotice(null)
     if (!session?.user) {
       router.push("/login")
       return
@@ -101,11 +100,11 @@ export function ListingDetailsView({ listingId }: ListingDetailsViewProps) {
         requireAuth: true,
       })
       setWishlisted((prev) => !prev)
-      setWishlistNotice(
+      toast.success(
         wishlisted ? "Removed from wishlist." : "Saved to your wishlist."
       )
     } catch (err: unknown) {
-      setWishlistNotice(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Wishlist action could not be completed."
@@ -336,15 +335,6 @@ export function ListingDetailsView({ listingId }: ListingDetailsViewProps) {
                   <span>{wishlisted ? "Saved" : "Save"}</span>
                 </Button>
               </div>
-
-              {wishlistNotice && (
-                <p
-                  role="status"
-                  className="rounded-[var(--radius-button)] border border-border bg-accent px-3 py-2 text-xs font-medium text-accent-foreground"
-                >
-                  {wishlistNotice}
-                </p>
-              )}
 
               <div className="flex items-center gap-2.5 rounded-[var(--radius-button)] border border-border bg-background px-4 py-3 text-xs text-muted-foreground">
                 <Lock

@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   XCircle,
 } from "lucide-react"
+import { toast } from "react-toastify"
 
 import { StatusBadge } from "@/components/dashboard/status-badge"
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog"
@@ -134,7 +135,6 @@ function SellerAccountsSection() {
   const [suspendTarget, setSuspendTarget] =
     React.useState<SellerAccount | null>(null)
   const [suspending, setSuspending] = React.useState(false)
-  const [notice, setNotice] = React.useState<string | null>(null)
   const [detailsUser, setDetailsUser] =
     React.useState<SellerAccount | null>(null)
 
@@ -188,7 +188,6 @@ function SellerAccountsSection() {
   async function handleSuspend() {
     if (!suspendTarget) return
     setSuspending(true)
-    setNotice(null)
 
     const nextBanned = !suspendTarget.isBanned
 
@@ -198,7 +197,7 @@ function SellerAccountsSection() {
         body: { isBanned: nextBanned },
         requireAuth: true,
       })
-      setNotice(
+      toast.success(
         nextBanned
           ? `${suspendTarget.name} suspended. They can no longer sign in.`
           : `${suspendTarget.name} reactivated.`
@@ -206,7 +205,7 @@ function SellerAccountsSection() {
       setSuspendTarget(null)
       setReloadKey((k) => k + 1)
     } catch (err: unknown) {
-      setNotice(
+      toast.error(
         err instanceof ApiError ? err.message : "Action failed."
       )
       setSuspendTarget(null)
@@ -225,15 +224,6 @@ function SellerAccountsSection() {
 
   return (
     <div className="space-y-6">
-      {notice && (
-        <p
-          role="status"
-          className="rounded-[var(--radius-button)] border border-success/30 bg-success/10 px-4 py-3 text-sm font-medium text-success"
-        >
-          {notice}
-        </p>
-      )}
-
       {/* Filters */}
       <div className="flex flex-col gap-3 sm:flex-row">
         <form onSubmit={handleSearchSubmit} className="relative flex-1">
@@ -440,7 +430,6 @@ function ApplicationsSection() {
     null
   )
   const [reviewing, setReviewing] = React.useState(false)
-  const [notice, setNotice] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     let cancelled = false
@@ -480,7 +469,6 @@ function ApplicationsSection() {
   async function handleReview() {
     if (!pendingReview) return
     setReviewing(true)
-    setNotice(null)
     try {
       await apiFetch(
         `/api/seller-applications/${pendingReview.application._id}/review`,
@@ -490,13 +478,13 @@ function ApplicationsSection() {
           requireAuth: true,
         }
       )
-      setNotice(
+      toast.success(
         `${pendingReview.application.businessName} ${pendingReview.status}.`
       )
       setPendingReview(null)
       setReloadKey((k) => k + 1)
     } catch (err: unknown) {
-      setNotice(
+      toast.error(
         err instanceof ApiError ? err.message : "Review failed."
       )
       setPendingReview(null)
@@ -519,15 +507,6 @@ function ApplicationsSection() {
 
   return (
     <div className="space-y-6">
-      {notice && (
-        <p
-          role="status"
-          className="rounded-[var(--radius-button)] border border-success/30 bg-success/10 px-4 py-3 text-sm font-medium text-success"
-        >
-          {notice}
-        </p>
-      )}
-
       {/* Status filter + pending count */}
       <div className="flex flex-wrap items-center gap-2">
         {APPLICATION_STATUS_FILTERS.map((opt) => (

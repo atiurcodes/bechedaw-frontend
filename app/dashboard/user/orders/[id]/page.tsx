@@ -10,6 +10,7 @@ import {
   Star,
   Truck,
 } from "lucide-react"
+import { toast } from "react-toastify"
 
 import { StatusBadge } from "@/components/dashboard/status-badge"
 import {
@@ -76,7 +77,6 @@ export default function OrderDetailsPage() {
   )
   const [actionLoading, setActionLoading] = React.useState(false)
   const [isPaying, setIsPaying] = React.useState(false)
-  const [notice, setNotice] = React.useState<string | null>(null)
   const [reloadKey, setReloadKey] = React.useState(0)
 
   React.useEffect(() => {
@@ -109,17 +109,16 @@ export default function OrderDetailsPage() {
 
   async function handleStatusUpdate(status: string) {
     setActionLoading(true)
-    setNotice(null)
     try {
       await apiFetch(orderStatusUrl(params.id, status), {
         method: "PATCH",
         body: { status },
         requireAuth: true,
       })
-      setNotice(`Order marked as ${status}.`)
+      toast.success(`Order marked as ${status}.`)
       setReloadKey((k) => k + 1)
     } catch (err: unknown) {
-      setNotice(
+      toast.error(
         err instanceof ApiError
           ? err.message
           : "Action could not be completed."
@@ -164,7 +163,6 @@ export default function OrderDetailsPage() {
     order.paymentStatus === "unpaid"
 
   async function handlePayNow() {
-    setNotice(null)
     setIsPaying(true)
     try {
       const res = await apiFetch<{ url: string }>(
@@ -177,7 +175,7 @@ export default function OrderDetailsPage() {
       )
       window.location.href = res.data.url
     } catch (err: unknown) {
-      setNotice(
+      toast.error(
         err instanceof ApiError
           ? err.message
           : "Could not start checkout."
@@ -203,15 +201,6 @@ export default function OrderDetailsPage() {
         description={`Order #${order._id.slice(-8).toUpperCase()}`}
         action={<StatusBadge status={order.status} />}
       />
-
-      {notice && (
-        <p
-          role="status"
-          className="rounded-[var(--radius-button)] border border-border bg-accent px-4 py-3 text-sm font-medium text-accent-foreground"
-        >
-          {notice}
-        </p>
-      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Main info */}

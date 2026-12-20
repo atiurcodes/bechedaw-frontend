@@ -4,6 +4,7 @@ import "./globals.css"
 import { Footer } from "@/components/layout/footer"
 import { Navbar } from "@/components/layout/navbar"
 import { ThemeProvider } from "@/components/theme-provider"
+import { ToastProvider } from "@/components/ui/toast-provider"
 import { cn } from "@/lib/utils"
 
 const inter = Inter({
@@ -39,6 +40,7 @@ export default function RootLayout({
           <Navbar />
           <div className="flex-1">{children}</div>
           <Footer />
+          <ToastProvider />
         </ThemeProvider>
       </body>
     </html>

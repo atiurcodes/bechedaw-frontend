@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Pencil, Plus, Trash2, X } from "lucide-react"
+import { toast } from "react-toastify"
 
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog"
 import {
@@ -82,7 +83,7 @@ function CategoryForm({ initial, onSaved, onCancel }: CategoryFormProps) {
         onSaved(`Category "${name.trim()}" created.`)
       }
     } catch (err: unknown) {
-      setError(
+      toast.error(
         err instanceof ApiError ? err.message : "Could not save category."
       )
     } finally {
@@ -182,7 +183,6 @@ export default function AdminCategoriesPage() {
     null
   )
   const [deleting, setDeleting] = React.useState(false)
-  const [notice, setNotice] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     let cancelled = false
@@ -217,7 +217,7 @@ export default function AdminCategoriesPage() {
   }
 
   function handleSaved(message: string) {
-    setNotice(message)
+    toast.success(message)
     setShowForm(false)
     setEditing(null)
     setReloadKey((k) => k + 1)
@@ -226,17 +226,16 @@ export default function AdminCategoriesPage() {
   async function handleDelete() {
     if (!pendingDelete) return
     setDeleting(true)
-    setNotice(null)
     try {
       await apiFetch(`/api/categories/${pendingDelete._id}`, {
         method: "DELETE",
         requireAuth: true,
       })
-      setNotice(`Category "${pendingDelete.name}" deleted.`)
+      toast.success(`Category "${pendingDelete.name}" deleted.`)
       setPendingDelete(null)
       setReloadKey((k) => k + 1)
     } catch (err: unknown) {
-      setNotice(
+      toast.error(
         err instanceof ApiError
           ? err.message
           : "Could not delete category."
@@ -285,15 +284,6 @@ export default function AdminCategoriesPage() {
           </Button>
         }
       />
-
-      {notice && (
-        <p
-          role="status"
-          className="rounded-[var(--radius-button)] border border-success/30 bg-success/10 px-4 py-3 text-sm font-medium text-success"
-        >
-          {notice}
-        </p>
-      )}
 
       {(showForm || editing) && (
         <CategoryForm

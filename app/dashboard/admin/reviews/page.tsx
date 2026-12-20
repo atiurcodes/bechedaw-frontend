@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Star, Trash2 } from "lucide-react"
+import { toast } from "react-toastify"
 
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog"
 import {
@@ -46,7 +47,6 @@ export default function AdminReviewsPage() {
   const [pendingDelete, setPendingDelete] =
     React.useState<AdminReview | null>(null)
   const [deleting, setDeleting] = React.useState(false)
-  const [notice, setNotice] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     let cancelled = false
@@ -87,17 +87,16 @@ export default function AdminReviewsPage() {
   async function handleDelete() {
     if (!pendingDelete) return
     setDeleting(true)
-    setNotice(null)
     try {
       await apiFetch(`/api/reviews/admin/${pendingDelete._id}`, {
         method: "DELETE",
         requireAuth: true,
       })
-      setNotice("Review removed.")
+      toast.success("Review removed.")
       setPendingDelete(null)
       setReloadKey((k) => k + 1)
     } catch (err: unknown) {
-      setNotice(
+      toast.error(
         err instanceof ApiError ? err.message : "Could not remove review."
       )
       setPendingDelete(null)
@@ -130,15 +129,6 @@ export default function AdminReviewsPage() {
         title="Manage Reviews"
         description="Moderate feedback across the marketplace."
       />
-
-      {notice && (
-        <p
-          role="status"
-          className="rounded-[var(--radius-button)] border border-success/30 bg-success/10 px-4 py-3 text-sm font-medium text-success"
-        >
-          {notice}
-        </p>
-      )}
 
       {reviews.length === 0 ? (
         <EmptyState

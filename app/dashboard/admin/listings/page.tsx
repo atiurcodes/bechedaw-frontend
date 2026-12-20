@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { CheckCircle2, Search, Star, Trash2, XCircle } from "lucide-react"
+import { toast } from "react-toastify"
 
 import { StatusBadge } from "@/components/dashboard/status-badge"
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog"
@@ -71,7 +72,6 @@ export default function AdminListingsPage() {
     null
   )
   const [acting, setActing] = React.useState(false)
-  const [notice, setNotice] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     let cancelled = false
@@ -123,7 +123,6 @@ export default function AdminListingsPage() {
   async function handleConfirmAction() {
     if (!pendingAction) return
     setActing(true)
-    setNotice(null)
 
     try {
       if (pendingAction.type === "status") {
@@ -132,7 +131,7 @@ export default function AdminListingsPage() {
           body: { status: pendingAction.status },
           requireAuth: true,
         })
-        setNotice(
+        toast.success(
           `"${pendingAction.listing.title}" ${pendingAction.status}.`
         )
       } else if (pendingAction.type === "feature") {
@@ -141,7 +140,7 @@ export default function AdminListingsPage() {
           body: { isFeatured: pendingAction.isFeatured },
           requireAuth: true,
         })
-        setNotice(
+        toast.success(
           `"${pendingAction.listing.title}" ${pendingAction.isFeatured ? "featured" : "unfeatured"}.`
         )
       } else {
@@ -149,12 +148,12 @@ export default function AdminListingsPage() {
           method: "DELETE",
           requireAuth: true,
         })
-        setNotice(`"${pendingAction.listing.title}" removed.`)
+        toast.success(`"${pendingAction.listing.title}" removed.`)
       }
       setPendingAction(null)
       setReloadKey((k) => k + 1)
     } catch (err: unknown) {
-      setNotice(
+      toast.error(
         err instanceof ApiError ? err.message : "Action failed."
       )
       setPendingAction(null)
@@ -187,15 +186,6 @@ export default function AdminListingsPage() {
         title="Manage Listings"
         description="Approve pending items, feature highlights or remove violations."
       />
-
-      {notice && (
-        <p
-          role="status"
-          className="rounded-[var(--radius-button)] border border-success/30 bg-success/10 px-4 py-3 text-sm font-medium text-success"
-        >
-          {notice}
-        </p>
-      )}
 
       {/* Filters */}
       <div className="space-y-3">

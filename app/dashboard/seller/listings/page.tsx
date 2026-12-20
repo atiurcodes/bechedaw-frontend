@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Pencil, Plus, Trash2 } from "lucide-react"
+import { toast } from "react-toastify"
 
 import { StatusBadge } from "@/components/dashboard/status-badge"
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog"
@@ -52,7 +53,6 @@ export default function SellerListingsPage() {
   const [deleteTarget, setDeleteTarget] =
     React.useState<SellerListing | null>(null)
   const [deleting, setDeleting] = React.useState(false)
-  const [notice, setNotice] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     let cancelled = false
@@ -91,17 +91,16 @@ export default function SellerListingsPage() {
   async function handleDelete() {
     if (!deleteTarget) return
     setDeleting(true)
-    setNotice(null)
     try {
       await apiFetch(`/api/listings/${deleteTarget._id}`, {
         method: "DELETE",
         requireAuth: true,
       })
-      setNotice(`"${deleteTarget.title}" deleted.`)
+      toast.success(`"${deleteTarget.title}" deleted.`)
       setDeleteTarget(null)
       setReloadKey((k) => k + 1)
     } catch (err: unknown) {
-      setNotice(
+      toast.error(
         err instanceof ApiError
           ? err.message
           : "Could not delete listing."
@@ -148,15 +147,6 @@ export default function SellerListingsPage() {
           </Link>
         }
       />
-
-      {notice && (
-        <p
-          role="status"
-          className="rounded-[var(--radius-button)] border border-border bg-accent px-4 py-3 text-sm font-medium text-accent-foreground"
-        >
-          {notice}
-        </p>
-      )}
 
       {listings.length === 0 ? (
         <EmptyState

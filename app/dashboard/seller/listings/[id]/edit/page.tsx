@@ -3,6 +3,7 @@
 import * as React from "react"
 import { useParams, useRouter } from "next/navigation"
 import { AlertCircle, ArrowLeft, Save, X } from "lucide-react"
+import { toast } from "react-toastify"
 
 import {
   ErrorState,
@@ -134,6 +135,7 @@ function EditForm({
         },
         requireAuth: true,
       })
+      toast.success("Listing updated.")
       router.push("/dashboard/seller/listings")
     } catch (err: unknown) {
       if (err instanceof ApiError && err.errors?.length) {
@@ -143,7 +145,7 @@ function EditForm({
         }
         setFieldErrors(errs)
       }
-      setError(
+      toast.error(
         err instanceof ApiError ? err.message : "Could not update listing."
       )
     } finally {

@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowRight, CheckCircle2, PackageCheck, Truck } from "lucide-react"
+import { toast } from "react-toastify"
 
 import { StatusBadge } from "@/components/dashboard/status-badge"
 import {
@@ -50,7 +51,6 @@ export default function SellerSalesPage() {
   const [reloadKey, setReloadKey] = React.useState(0)
 
   const [actionId, setActionId] = React.useState<string | null>(null)
-  const [notice, setNotice] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     let cancelled = false
@@ -88,17 +88,16 @@ export default function SellerSalesPage() {
 
   async function handleStatusUpdate(orderId: string, status: string) {
     setActionId(orderId)
-    setNotice(null)
     try {
       await apiFetch(orderStatusUrl(orderId, status), {
         method: "PATCH",
         body: { status },
         requireAuth: true,
       })
-      setNotice(`Order marked as ${status}.`)
+      toast.success(`Order marked as ${status}.`)
       setReloadKey((k) => k + 1)
     } catch (err: unknown) {
-      setNotice(
+      toast.error(
         err instanceof ApiError
           ? err.message
           : "Could not update order."
@@ -137,15 +136,6 @@ export default function SellerSalesPage() {
         title="My Sales"
         description="Orders placed for your listings. Ship paid orders promptly."
       />
-
-      {notice && (
-        <p
-          role="status"
-          className="rounded-[var(--radius-button)] border border-success/30 bg-success/10 px-4 py-3 text-sm font-medium text-success"
-        >
-          {notice}
-        </p>
-      )}
 
       {/* Workflow hint */}
       {(pendingShipment.length > 0 || readyToShip.length > 0) && (

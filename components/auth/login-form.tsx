@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowRight, Loader2, Mail } from "lucide-react"
+import { toast } from "react-toastify"
 
 import { GoogleAuthButton } from "@/components/auth/google-auth-button"
 import { PasswordInput } from "@/components/auth/password-input"
@@ -22,16 +23,10 @@ export function LoginForm() {
   const [password, setPassword] = React.useState("")
   const [rememberMe, setRememberMe] = React.useState(false)
   const [errors, setErrors] = React.useState<LoginErrors>({})
-  const [apiError, setApiError] = React.useState<string | null>(null)
-  const [successMessage, setSuccessMessage] = React.useState<string | null>(
-    null
-  )
   const [isSubmitting, setIsSubmitting] = React.useState(false)
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setApiError(null)
-    setSuccessMessage(null)
 
     const nextErrors: LoginErrors = {}
 
@@ -56,17 +51,17 @@ export function LoginForm() {
       })
 
       if (error) {
-        setApiError(
+        toast.error(
           error.message || "Invalid email or password. Please try again."
         )
         return
       }
 
-      setSuccessMessage("Signed in successfully! Redirecting...")
+      toast.success("Signed in successfully! Redirecting...")
       router.push("/")
       router.refresh()
     } catch {
-      setApiError(
+      toast.error(
         "Unable to connect to the server. Please make sure the API is running."
       )
     } finally {
@@ -188,24 +183,6 @@ export function LoginForm() {
             <span>Remember me</span>
           </label>
         </div>
-
-        {apiError && (
-          <p
-            role="alert"
-            className="rounded-[var(--radius-button)] border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
-          >
-            {apiError}
-          </p>
-        )}
-
-        {successMessage && (
-          <p
-            role="status"
-            className="rounded-[var(--radius-button)] border border-success/30 bg-success/10 px-3.5 py-2.5 text-xs font-medium text-success"
-          >
-            {successMessage}
-          </p>
-        )}
 
         <Button
           type="submit"

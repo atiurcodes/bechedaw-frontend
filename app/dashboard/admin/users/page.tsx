@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Ban, Eye, Search, ShieldCheck, UserX } from "lucide-react"
+import { toast } from "react-toastify"
 
 import { StatusBadge } from "@/components/dashboard/status-badge"
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog"
@@ -65,7 +66,6 @@ export default function AdminUsersPage() {
     null
   )
   const [acting, setActing] = React.useState(false)
-  const [notice, setNotice] = React.useState<string | null>(null)
   const [detailsUser, setDetailsUser] = React.useState<AdminUser | null>(
     null
   )
@@ -119,7 +119,6 @@ export default function AdminUsersPage() {
   async function handleConfirmAction() {
     if (!pendingAction) return
     setActing(true)
-    setNotice(null)
 
     const userId = pendingAction.user.id || pendingAction.user._id
 
@@ -131,7 +130,7 @@ export default function AdminUsersPage() {
           body: { isBanned: nextBanned },
           requireAuth: true,
         })
-        setNotice(
+        toast.success(
           nextBanned
             ? `${pendingAction.user.name} banned.`
             : `${pendingAction.user.name} unbanned.`
@@ -142,14 +141,14 @@ export default function AdminUsersPage() {
           body: {},
           requireAuth: true,
         })
-        setNotice(
+        toast.success(
           `${pendingAction.user.name} promoted to seller.`
         )
       }
       setPendingAction(null)
       setReloadKey((k) => k + 1)
     } catch (err: unknown) {
-      setNotice(
+      toast.error(
         err instanceof ApiError ? err.message : "Action failed."
       )
       setPendingAction(null)
@@ -182,15 +181,6 @@ export default function AdminUsersPage() {
         title="Manage Users"
         description="Search accounts, ban abusers or promote trusted users."
       />
-
-      {notice && (
-        <p
-          role="status"
-          className="rounded-[var(--radius-button)] border border-success/30 bg-success/10 px-4 py-3 text-sm font-medium text-success"
-        >
-          {notice}
-        </p>
-      )}
 
       {/* Filters */}
       <div className="flex flex-col gap-3 sm:flex-row">

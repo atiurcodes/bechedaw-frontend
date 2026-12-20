@@ -1,12 +1,8 @@
 "use client"
 
 import * as React from "react"
-import {
-  AlertCircle,
-  Building2,
-  Camera,
-  CheckCircle2,
-} from "lucide-react"
+import { AlertCircle, Building2, Camera } from "lucide-react"
+import { toast } from "react-toastify"
 
 import { PageHeader } from "@/components/dashboard/page-header"
 import { Button } from "@/components/ui/button"
@@ -50,7 +46,6 @@ function SellerProfileForm({ user }: { user: SellerProfileUser }) {
   }))
   const [saving, setSaving] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
-  const [success, setSuccess] = React.useState<string | null>(null)
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -70,7 +65,6 @@ function SellerProfileForm({ user }: { user: SellerProfileUser }) {
 
     setSaving(true)
     setError(null)
-    setSuccess(null)
 
     try {
       // Seller profile fields (incl. business info) live in our own user
@@ -88,10 +82,10 @@ function SellerProfileForm({ user }: { user: SellerProfileUser }) {
         requireAuth: true,
       })
 
-      setSuccess("Seller profile updated successfully!")
+      toast.success("Seller profile updated successfully!")
       await refetch()
     } catch (err: unknown) {
-      setError(
+      toast.error(
         err instanceof ApiError
           ? err.message
           : "Failed to update profile. Please try again."
@@ -107,7 +101,6 @@ function SellerProfileForm({ user }: { user: SellerProfileUser }) {
   ) {
     setForm((prev) => ({ ...prev, [key]: value }))
     setError(null)
-    setSuccess(null)
   }
 
   return (
@@ -151,16 +144,6 @@ function SellerProfileForm({ user }: { user: SellerProfileUser }) {
       </div>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-        {success && (
-          <div className="flex items-center gap-2 rounded-[var(--radius-button)] border border-success/30 bg-success/10 px-4 py-3 text-sm font-medium text-success">
-            <CheckCircle2
-              className="size-4 shrink-0"
-              aria-hidden="true"
-            />
-            <span>{success}</span>
-          </div>
-        )}
-
         {error && (
           <div className="flex items-center gap-2 rounded-[var(--radius-button)] border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
             <AlertCircle

@@ -8,6 +8,7 @@ import {
   Clock,
   XCircle,
 } from "lucide-react"
+import { toast } from "react-toastify"
 
 import { PageHeader } from "@/components/dashboard/page-header"
 import { Button } from "@/components/ui/button"
@@ -63,7 +64,6 @@ export default function BecomeSellerPage() {
   const [nidOrDocument, setNidOrDocument] = React.useState("")
   const [submitting, setSubmitting] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
-  const [notice, setNotice] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     let cancelled = false
@@ -127,7 +127,7 @@ export default function BecomeSellerPage() {
         },
         requireAuth: true,
       })
-      setNotice(
+      toast.success(
         "Application submitted! An admin will review it shortly."
       )
       setBusinessName("")
@@ -140,7 +140,7 @@ export default function BecomeSellerPage() {
       )
       setApplication(res.data)
     } catch (err: unknown) {
-      setError(
+      toast.error(
         err instanceof ApiError
           ? err.message
           : "Could not submit application."
@@ -160,15 +160,6 @@ export default function BecomeSellerPage() {
         title="Become a Seller"
         description="Submit your application to start selling on Bechedaw.com."
       />
-
-      {notice && (
-        <p
-          role="status"
-          className="rounded-[var(--radius-button)] border border-success/30 bg-success/10 px-4 py-3 text-sm font-medium text-success"
-        >
-          {notice}
-        </p>
-      )}
 
       {/* Application status */}
       {!isLoading && application && (

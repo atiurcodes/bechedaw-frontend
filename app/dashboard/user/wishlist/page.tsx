@@ -5,6 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { MapPin, Trash2 } from "lucide-react"
+import { toast } from "react-toastify"
 
 import {
   EmptyState,
@@ -30,7 +31,6 @@ export default function WishlistPage() {
   )
   const [reloadKey, setReloadKey] = React.useState(0)
   const [removingId, setRemovingId] = React.useState<string | null>(null)
-  const [notice, setNotice] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     let cancelled = false
@@ -62,7 +62,6 @@ export default function WishlistPage() {
 
   async function handleRemove(listingId: string) {
     setRemovingId(listingId)
-    setNotice(null)
     try {
       const res = await apiFetch<{ wishlisted: boolean }>(
         `/api/users/wishlist/${listingId}`,
@@ -70,10 +69,10 @@ export default function WishlistPage() {
       )
       if (!res.data.wishlisted) {
         setItems((prev) => prev.filter((i) => i._id !== listingId))
-        setNotice("Removed from wishlist.")
+        toast.success("Removed from wishlist.")
       }
     } catch (err: unknown) {
-      setNotice(
+      toast.error(
         err instanceof ApiError
           ? err.message
           : "Could not update wishlist."
@@ -89,15 +88,6 @@ export default function WishlistPage() {
         title="My Wishlist"
         description="Listings you've saved for later."
       />
-
-      {notice && (
-        <p
-          role="status"
-          className="rounded-[var(--radius-button)] border border-border bg-accent px-4 py-3 text-sm font-medium text-accent-foreground"
-        >
-          {notice}
-        </p>
-      )}
 
       {isLoading ? (
         <TableSkeleton rows={4} />

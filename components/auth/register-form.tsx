@@ -13,6 +13,7 @@ import {
   Store,
   User,
 } from "lucide-react"
+import { toast } from "react-toastify"
 
 import { GoogleAuthButton } from "@/components/auth/google-auth-button"
 import { PasswordInput } from "@/components/auth/password-input"
@@ -62,16 +63,10 @@ export function RegisterForm() {
   const [confirmPassword, setConfirmPassword] = React.useState("")
   const [acceptedTerms, setAcceptedTerms] = React.useState(false)
   const [errors, setErrors] = React.useState<RegisterErrors>({})
-  const [apiError, setApiError] = React.useState<string | null>(null)
-  const [successMessage, setSuccessMessage] = React.useState<string | null>(
-    null
-  )
   const [isSubmitting, setIsSubmitting] = React.useState(false)
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setApiError(null)
-    setSuccessMessage(null)
 
     const nextErrors: RegisterErrors = {}
 
@@ -115,13 +110,13 @@ export function RegisterForm() {
       const { error } = await authClient.signUp.email(payload)
 
       if (error) {
-        setApiError(
+        toast.error(
           error.message || "Registration failed. Please check your details."
         )
         return
       }
 
-      setSuccessMessage(
+      toast.success(
         role === "seller"
           ? "Account created! Your seller account is pending admin approval."
           : "Account created successfully! Redirecting..."
@@ -129,7 +124,7 @@ export function RegisterForm() {
       router.push("/")
       router.refresh()
     } catch {
-      setApiError(
+      toast.error(
         "Unable to connect to the server. Please make sure the API is running."
       )
     } finally {
@@ -439,24 +434,6 @@ export function RegisterForm() {
             </p>
           )}
         </div>
-
-        {apiError && (
-          <p
-            role="alert"
-            className="rounded-[var(--radius-button)] border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
-          >
-            {apiError}
-          </p>
-        )}
-
-        {successMessage && (
-          <p
-            role="status"
-            className="rounded-[var(--radius-button)] border border-success/30 bg-success/10 px-3.5 py-2.5 text-xs font-medium text-success"
-          >
-            {successMessage}
-          </p>
-        )}
 
         <Button
           type="submit"

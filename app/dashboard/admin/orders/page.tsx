@@ -3,6 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { ArrowRight, RotateCcw, Search } from "lucide-react"
+import { toast } from "react-toastify"
 
 import { StatusBadge } from "@/components/dashboard/status-badge"
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog"
@@ -87,7 +88,6 @@ export default function AdminOrdersPage() {
     null
   )
   const [isRefunding, setIsRefunding] = React.useState(false)
-  const [notice, setNotice] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     let cancelled = false
@@ -139,20 +139,19 @@ export default function AdminOrdersPage() {
   async function handleRefund() {
     if (!refundTarget) return
     setIsRefunding(true)
-    setNotice(null)
     try {
       await apiFetch(orderStatusUrl(refundTarget._id, "refunded"), {
         method: "PATCH",
         body: { status: "refunded" },
         requireAuth: true,
       })
-      setNotice(
+      toast.success(
         `Order #${refundTarget._id.slice(-8).toUpperCase()} refunded.`
       )
       setRefundTarget(null)
       setReloadKey((k) => k + 1)
     } catch (err: unknown) {
-      setNotice(
+      toast.error(
         err instanceof ApiError
           ? err.message
           : "Could not refund the order."
@@ -187,15 +186,6 @@ export default function AdminOrdersPage() {
         title="Manage Orders"
         description="Search orders by ID, buyer, seller or listing title."
       />
-
-      {notice && (
-        <p
-          role="status"
-          className="rounded-[var(--radius-button)] border border-border bg-accent px-4 py-3 text-sm font-medium text-accent-foreground"
-        >
-          {notice}
-        </p>
-      )}
 
       {/* Filters */}
       <div className="space-y-3">
