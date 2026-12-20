@@ -1,10 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { Ban, Search, ShieldCheck, UserX } from "lucide-react"
+import { Ban, Eye, Search, ShieldCheck, UserX } from "lucide-react"
 
 import { StatusBadge } from "@/components/dashboard/status-badge"
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog"
+import { AccountDetailsDialog } from "@/components/dashboard/account-details-dialog"
 import {
   EmptyState,
   ErrorState,
@@ -65,6 +66,9 @@ export default function AdminUsersPage() {
   )
   const [acting, setActing] = React.useState(false)
   const [notice, setNotice] = React.useState<string | null>(null)
+  const [detailsUser, setDetailsUser] = React.useState<AdminUser | null>(
+    null
+  )
 
   React.useEffect(() => {
     let cancelled = false
@@ -314,6 +318,15 @@ export default function AdminUsersPage() {
                       <div className="flex justify-end gap-2">
                         <button
                           type="button"
+                          onClick={() => setDetailsUser(user)}
+                          aria-label={`View details for ${user.name}`}
+                          className="inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-button)] border border-border bg-background px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-accent"
+                        >
+                          <Eye className="size-3.5" aria-hidden="true" />
+                          Details
+                        </button>
+                        <button
+                          type="button"
                           onClick={() =>
                             setPendingAction({ type: "ban", user })
                           }
@@ -396,6 +409,13 @@ export default function AdminUsersPage() {
         loading={acting}
         onConfirm={handleConfirmAction}
         onCancel={() => setPendingAction(null)}
+      />
+
+      <AccountDetailsDialog
+        open={detailsUser !== null}
+        user={detailsUser}
+        kind="buyer"
+        onClose={() => setDetailsUser(null)}
       />
     </div>
   )
