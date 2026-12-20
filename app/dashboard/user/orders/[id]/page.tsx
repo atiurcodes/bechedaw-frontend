@@ -64,6 +64,7 @@ export default function OrderDetailsPage() {
     null
   )
   const [actionLoading, setActionLoading] = React.useState(false)
+  const [isPaying, setIsPaying] = React.useState(false)
   const [notice, setNotice] = React.useState<string | null>(null)
   const [reloadKey, setReloadKey] = React.useState(0)
 
@@ -147,6 +148,32 @@ export default function OrderDetailsPage() {
   )
   const canMarkDelivered = order.status === "shipped"
   const isDelivered = order.status === "delivered"
+  const canPayNow =
+    order.status === "pending" &&
+    order.paymentStatus === "unpaid"
+
+  async function handlePayNow() {
+    setNotice(null)
+    setIsPaying(true)
+    try {
+      const res = await apiFetch<{ url: string }>(
+        "/api/payments/create-checkout-session",
+        {
+          method: "POST",
+          body: { orderId: order!._id },
+          requireAuth: true,
+        }
+      )
+      window.location.href = res.data.url
+    } catch (err: unknown) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : "Could not start checkout."
+      )
+      setIsPaying(false)
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -324,6 +351,19 @@ export default function OrderDetailsPage() {
             <h2 className="text-sm font-semibold text-card-foreground">
               Actions
             </h2>
+
+            {canPayNow && (
+              <Button
+                type="button"
+                className="w-full"
+                disabled={isPaying}
+                onClick={handlePayNow}
+              >
+                {isPaying
+                  ? "Redirecting to Stripe..."
+                  : "Pay Now"}
+              </Button>
+            )}
 
             {canMarkDelivered && (
               <Button
