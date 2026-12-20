@@ -17,13 +17,20 @@ import type { ApiPaginationMeta } from "@/lib/api-client"
 
 interface Transaction {
   _id: string
+  transactionId: string
+  orderId: {
+    _id: string
+    status: string
+    paymentStatus: string
+  } | null
+  buyerId: string | { name: string; email: string }
+  sellerId: string | { name: string; email: string }
   amount: number
+  currency: string
+  method: string
   status: string
-  paymentStatus: string
+  paidAt: string
   createdAt: string
-  listingId: { title: string } | null
-  buyerId: string | { name: string; email: string } | null
-  sellerId: string | { name: string; email: string } | null
 }
 
 function formatBdt(amount: number): string {
@@ -38,12 +45,13 @@ function formatDate(iso: string): string {
   })
 }
 
-function personName(
-  value: string | { name: string; email: string } | null
-): string {
-  if (!value) return "—"
-  if (typeof value === "string") return value
-  return value.name
+function personName(value: string | { name: string; email: string }): string {
+  if (typeof value === "string") return "—"
+  return value.name || value.email
+}
+
+function shortId(id: string): string {
+  return `#${id.slice(-8).toUpperCase()}`
 }
 
 export default function AdminTransactionsPage() {
@@ -67,15 +75,13 @@ export default function AdminTransactionsPage() {
   React.useEffect(() => {
     let cancelled = false
     const params = new URLSearchParams()
-    params.set("paymentStatus", "paid")
     if (search.trim()) params.set("search", search.trim())
     params.set("page", String(page))
     params.set("limit", "20")
 
-    apiFetch<Transaction[]>(
-      `/api/orders/admin/all?${params.toString()}`,
-      { requireAuth: true }
-    )
+    apiFetch<Transaction[]>(`/api/payments?${params.toString()}`, {
+      requireAuth: true,
+    })
       .then((res) => {
         if (cancelled) return
         setTransactions(res.data)
@@ -99,8 +105,8 @@ export default function AdminTransactionsPage() {
     }
   }, [search, page, reloadKey])
 
-  // Total revenue stat (first page of all paid orders, sum client-side
-  // is inaccurate for large datasets, so reuse the analytics endpoint)
+  // Total revenue stat (sum client-side would be inaccurate for large
+  // datasets, so reuse the analytics endpoint)
   React.useEffect(() => {
     let cancelled = false
 
@@ -156,7 +162,7 @@ export default function AdminTransactionsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Transactions"
-        description="All paid orders across the marketplace."
+        description="All payment transactions across the marketplace."
       />
 
       {/* Summary */}
@@ -180,7 +186,7 @@ export default function AdminTransactionsPage() {
           value={transactions.length}
           icon={<DollarSign className="size-5" />}
           accent="muted"
-          subtitle="Paid orders in current view"
+          subtitle="Transactions in current view"
         />
       </div>
 
@@ -194,7 +200,7 @@ export default function AdminTransactionsPage() {
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by order ID, name or email..."
+          placeholder="Search by transaction or order ID..."
           aria-label="Search transactions"
           className="h-10 w-full rounded-[var(--radius-button)] border border-border bg-background pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none"
         />
@@ -203,18 +209,18 @@ export default function AdminTransactionsPage() {
       {transactions.length === 0 ? (
         <EmptyState
           title="No transactions found"
-          description="Paid orders will appear here once buyers complete payment."
+          description="Payments will appear here once buyers complete checkout."
         />
       ) : (
         <div className="card-surface overflow-x-auto">
-          <table className="w-full min-w-[840px] text-left text-sm">
+          <table className="w-full min-w-[960px] text-left text-sm">
             <thead>
               <tr className="border-b border-border">
                 <th className="px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                   Transaction
                 </th>
                 <th className="px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  Listing
+                  Order
                 </th>
                 <th className="px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                   Buyer
@@ -224,6 +230,9 @@ export default function AdminTransactionsPage() {
                 </th>
                 <th className="px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                   Amount
+                </th>
+                <th className="px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  Method
                 </th>
                 <th className="px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                   Status
@@ -239,13 +248,11 @@ export default function AdminTransactionsPage() {
                   key={tx._id}
                   className="transition-colors hover:bg-accent/40"
                 >
-                  <td className="px-4 py-3 font-medium text-foreground">
-                    TXN-{tx._id.slice(-8).toUpperCase()}
+                  <td className="px-4 py-3 font-mono text-xs font-medium text-foreground">
+                    {tx.transactionId}
                   </td>
-                  <td className="max-w-[180px] px-4 py-3">
-                    <p className="truncate text-foreground">
-                      {tx.listingId?.title || "Listing removed"}
-                    </p>
+                  <td className="px-4 py-3 text-muted-foreground">
+                    {tx.orderId ? shortId(tx.orderId._id) : "—"}
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">
                     {personName(tx.buyerId)}
@@ -257,10 +264,15 @@ export default function AdminTransactionsPage() {
                     {formatBdt(tx.amount)}
                   </td>
                   <td className="px-4 py-3">
+                    <span className="inline-flex items-center rounded-[var(--radius-button)] bg-muted px-2 py-0.5 text-xs font-semibold capitalize text-muted-foreground">
+                      {tx.method}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
                     <StatusBadge status={tx.status} />
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">
-                    {formatDate(tx.createdAt)}
+                    {formatDate(tx.paidAt || tx.createdAt)}
                   </td>
                 </tr>
               ))}

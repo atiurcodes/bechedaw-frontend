@@ -49,6 +49,7 @@ interface AdminStats {
   totalRevenue: number
   pendingApplications: number
   monthlyOrders: MonthlyPoint[]
+  monthlyListings: MonthlyPoint[]
   topCategories: TopCategory[]
 }
 
@@ -71,13 +72,23 @@ function formatBdt(amount: number): string {
   return `৳${amount.toLocaleString("en-BD")}`
 }
 
-function OrderTrend({ points }: { points: MonthlyPoint[] }) {
+function MonthlyBarChart({
+  points,
+  unit,
+  emptyTitle,
+  emptyDescription,
+}: {
+  points: MonthlyPoint[]
+  unit: string
+  emptyTitle: string
+  emptyDescription: string
+}) {
   if (points.length === 0) {
     return (
       <div className="px-5 py-8">
         <EmptyState
-          title="No order data yet"
-          description="Monthly order trends will appear once orders come in."
+          title={emptyTitle}
+          description={emptyDescription}
         />
       </div>
     )
@@ -99,7 +110,7 @@ function OrderTrend({ points }: { points: MonthlyPoint[] }) {
             <div
               key={`${point.year}-${point.month}`}
               className="group relative flex-1"
-              title={`${MONTH_NAMES[point.month - 1]} ${point.year}: ${point.count} orders`}
+              title={`${MONTH_NAMES[point.month - 1]} ${point.year}: ${point.count} ${unit}`}
             >
               <div
                 className="w-full rounded-t-[var(--radius-button)] bg-primary/80 transition-colors group-hover:bg-primary"
@@ -274,7 +285,12 @@ export default function AdminOverviewPage() {
               Last 12 months of order volume
             </p>
           </div>
-          <OrderTrend points={stats?.monthlyOrders ?? []} />
+          <MonthlyBarChart
+            points={stats?.monthlyOrders ?? []}
+            unit="orders"
+            emptyTitle="No order data yet"
+            emptyDescription="Monthly order trends will appear once orders come in."
+          />
         </section>
 
         <section
@@ -319,6 +335,30 @@ export default function AdminOverviewPage() {
           )}
         </section>
       </div>
+
+      {/* Listing trend */}
+      <section
+        aria-labelledby="listing-trend-heading"
+        className="card-surface"
+      >
+        <div className="border-b border-border px-5 py-4">
+          <h2
+            id="listing-trend-heading"
+            className="text-sm font-semibold text-card-foreground"
+          >
+            Monthly Listings
+          </h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Last 12 months of listings created
+          </p>
+        </div>
+        <MonthlyBarChart
+          points={stats?.monthlyListings ?? []}
+          unit="listings"
+          emptyTitle="No listing data yet"
+          emptyDescription="Monthly listing trends will appear once sellers add items."
+        />
+      </section>
 
       {/* Quick actions */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

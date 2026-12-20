@@ -2,9 +2,10 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowRight, Search } from "lucide-react"
+import { ArrowRight, RotateCcw, Search } from "lucide-react"
 
 import { StatusBadge } from "@/components/dashboard/status-badge"
+import { ConfirmDialog } from "@/components/dashboard/confirm-dialog"
 import {
   EmptyState,
   ErrorState,
@@ -12,8 +13,8 @@ import {
 } from "@/components/dashboard/dashboard-states"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { Pagination } from "@/components/dashboard/data-table"
-import { buttonVariants } from "@/components/ui/button"
-import { apiFetch } from "@/lib/api-client"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { apiFetch, ApiError } from "@/lib/api-client"
 import type { ApiPaginationMeta } from "@/lib/api-client"
 import { cn } from "@/lib/utils"
 
@@ -36,6 +37,7 @@ const STATUS_FILTERS = [
   { value: "shipped", label: "Shipped" },
   { value: "delivered", label: "Delivered" },
   { value: "cancelled", label: "Cancelled" },
+  { value: "refunded", label: "Refunded" },
 ]
 
 const PAYMENT_FILTERS = [
@@ -43,6 +45,7 @@ const PAYMENT_FILTERS = [
   { value: "paid", label: "Paid" },
   { value: "unpaid", label: "Unpaid" },
   { value: "failed", label: "Failed" },
+  { value: "refunded", label: "Refunded" },
 ]
 
 function formatBdt(amount: number): string {
@@ -78,6 +81,12 @@ export default function AdminOrdersPage() {
   const [paymentStatus, setPaymentStatus] = React.useState("")
   const [page, setPage] = React.useState(1)
   const [reloadKey, setReloadKey] = React.useState(0)
+
+  const [refundTarget, setRefundTarget] = React.useState<AdminOrder | null>(
+    null
+  )
+  const [isRefunding, setIsRefunding] = React.useState(false)
+  const [notice, setNotice] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     let cancelled = false
@@ -126,6 +135,33 @@ export default function AdminOrdersPage() {
     setReloadKey((k) => k + 1)
   }
 
+  async function handleRefund() {
+    if (!refundTarget) return
+    setIsRefunding(true)
+    setNotice(null)
+    try {
+      await apiFetch(`/api/orders/${refundTarget._id}/status`, {
+        method: "PATCH",
+        body: { status: "refunded" },
+        requireAuth: true,
+      })
+      setNotice(
+        `Order #${refundTarget._id.slice(-8).toUpperCase()} refunded.`
+      )
+      setRefundTarget(null)
+      setReloadKey((k) => k + 1)
+    } catch (err: unknown) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : "Could not refund the order."
+      )
+      setRefundTarget(null)
+    } finally {
+      setIsRefunding(false)
+    }
+  }
+
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -150,6 +186,15 @@ export default function AdminOrdersPage() {
         title="Manage Orders"
         description="Search orders by ID, buyer, seller or listing title."
       />
+
+      {notice && (
+        <p
+          role="status"
+          className="rounded-[var(--radius-button)] border border-border bg-accent px-4 py-3 text-sm font-medium text-accent-foreground"
+        >
+          {notice}
+        </p>
+      )}
 
       {/* Filters */}
       <div className="space-y-3">
@@ -271,16 +316,36 @@ export default function AdminOrdersPage() {
                     {formatDate(order.createdAt)}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <Link
-                      href={`/dashboard/user/orders/${order._id}`}
-                      className={cn(
-                        buttonVariants({ variant: "outline", size: "sm" }),
-                        "gap-1"
+                    <div className="flex items-center justify-end gap-2">
+                      {order.paymentStatus === "paid" && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="gap-1 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                          onClick={() => setRefundTarget(order)}
+                        >
+                          <RotateCcw
+                            className="size-3.5"
+                            aria-hidden="true"
+                          />
+                          Refund
+                        </Button>
                       )}
-                    >
-                      Details
-                      <ArrowRight className="size-3.5" aria-hidden="true" />
-                    </Link>
+                      <Link
+                        href={`/dashboard/user/orders/${order._id}`}
+                        className={cn(
+                          buttonVariants({ variant: "outline", size: "sm" }),
+                          "gap-1"
+                        )}
+                      >
+                        Details
+                        <ArrowRight
+                          className="size-3.5"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -298,6 +363,17 @@ export default function AdminOrdersPage() {
           )}
         </div>
       )}
+
+      <ConfirmDialog
+        open={refundTarget !== null}
+        title="Refund this order?"
+        message={`${formatBdt(refundTarget?.amount ?? 0)} will be marked as refunded. The payment record and order status update together.`}
+        confirmLabel="Refund"
+        destructive
+        loading={isRefunding}
+        onConfirm={handleRefund}
+        onCancel={() => setRefundTarget(null)}
+      />
     </div>
   )
 }
