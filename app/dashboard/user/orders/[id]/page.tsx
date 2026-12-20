@@ -19,6 +19,7 @@ import {
 import { PageHeader } from "@/components/dashboard/page-header"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { apiFetch, ApiError } from "@/lib/api-client"
+import { useSession } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
 interface OrderDetails {
@@ -57,6 +58,15 @@ function formatDate(iso: string): string {
 
 export default function OrderDetailsPage() {
   const params = useParams<{ id: string }>()
+  const { data: session } = useSession()
+
+  // Sellers reach this page from My Purchases; buyers from My Orders.
+  const currentUser = session?.user as { role?: string } | undefined
+  const isSeller = currentUser?.role === "seller"
+  const ordersHref = isSeller
+    ? "/dashboard/seller/purchases"
+    : "/dashboard/user/orders"
+  const ordersLabel = isSeller ? "My Purchases" : "My Orders"
 
   const [order, setOrder] = React.useState<OrderDetails | null>(null)
   const [isLoading, setIsLoading] = React.useState(true)
@@ -179,11 +189,11 @@ export default function OrderDetailsPage() {
     <div className="space-y-6">
       <div>
         <Link
-          href="/dashboard/user/orders"
+          href={ordersHref}
           className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
-          <span>Back to My Orders</span>
+          <span>Back to {ordersLabel}</span>
         </Link>
       </div>
 
@@ -392,13 +402,13 @@ export default function OrderDetailsPage() {
             )}
 
             <Link
-              href="/dashboard/user/orders"
+              href={ordersHref}
               className={cn(
                 buttonVariants({ variant: "outline" }),
                 "w-full"
               )}
             >
-              Back to Orders
+              Back to {ordersLabel}
             </Link>
           </section>
         </div>

@@ -390,7 +390,7 @@ export default function SellerOverviewPage() {
           />
         </Link>
         <Link
-          href="/dashboard/profile"
+          href="/dashboard/seller/profile"
           className={cn(
             buttonVariants({ variant: "outline" }),
             "card-surface group h-auto justify-between gap-4 p-5 text-left transition-shadow hover:shadow-[var(--shadow-elevated)]"

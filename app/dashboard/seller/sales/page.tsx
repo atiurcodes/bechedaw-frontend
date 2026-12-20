@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowRight, PackageCheck, Truck } from "lucide-react"
+import { ArrowRight, CheckCircle2, PackageCheck, Truck } from "lucide-react"
 
 import { StatusBadge } from "@/components/dashboard/status-badge"
 import {
@@ -161,7 +161,7 @@ export default function SellerSalesPage() {
             </p>
             <p className="mt-0.5 text-muted-foreground">
               Mark confirmed orders as shipped once you dispatch them.
-              Buyers confirm delivery afterwards.
+              Delivery can be confirmed by you or the buyer.
             </p>
           </div>
         </div>
@@ -207,6 +207,7 @@ export default function SellerSalesPage() {
                 const canShip =
                   order.status === "confirmed" &&
                   order.paymentStatus === "paid"
+                const canDeliver = order.status === "shipped"
                 const isBusy = actionId === order._id
 
                 return (
@@ -266,6 +267,23 @@ export default function SellerSalesPage() {
                         >
                           <Truck className="size-3.5" aria-hidden="true" />
                           {isBusy ? "Updating..." : "Mark Shipped"}
+                        </Button>
+                      ) : canDeliver ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={isBusy}
+                          onClick={() =>
+                            handleStatusUpdate(order._id, "delivered")
+                          }
+                          className="gap-1"
+                        >
+                          <CheckCircle2
+                            className="size-3.5"
+                            aria-hidden="true"
+                          />
+                          {isBusy ? "Updating..." : "Mark Delivered"}
                         </Button>
                       ) : (
                         <Link

@@ -44,7 +44,13 @@ const NAV_ITEMS: NavItem[] = [
     label: "My Orders",
     href: "/dashboard/user/orders",
     icon: <ListOrdered className="size-4" />,
-    roles: ["user", "seller"],
+    roles: ["user"],
+  },
+  {
+    label: "My Purchases",
+    href: "/dashboard/seller/purchases",
+    icon: <ShoppingBag className="size-4" />,
+    roles: ["seller"],
   },
   {
     label: "My Reviews",
