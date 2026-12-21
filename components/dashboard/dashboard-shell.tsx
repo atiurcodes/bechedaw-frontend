@@ -53,6 +53,12 @@ const NAV_ITEMS: NavItem[] = [
     roles: ["seller"],
   },
   {
+    label: "My Payments",
+    href: "/dashboard/user/payments",
+    icon: <Receipt className="size-4" />,
+    roles: ["user", "seller"],
+  },
+  {
     label: "My Reviews",
     href: "/dashboard/user/reviews",
     icon: <Star className="size-4" />,
