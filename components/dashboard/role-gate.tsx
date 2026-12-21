@@ -2,22 +2,11 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { useSession } from "@/lib/auth-client"
+import { getDashboardHome, useSession } from "@/lib/auth-client"
 
 interface RoleGateProps {
   allowedRoles: string[]
   children: React.ReactNode
-}
-
-function getDashboardHome(role: string): string {
-  switch (role) {
-    case "admin":
-      return "/dashboard/admin"
-    case "seller":
-      return "/dashboard/seller"
-    default:
-      return "/dashboard/user"
-  }
 }
 
 export function RoleGate({

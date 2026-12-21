@@ -14,3 +14,16 @@ export const authClient = createAuthClient({
 })
 
 export const { signIn, signUp, signOut, useSession } = authClient
+
+// Where each role lands after auth — used by the /login redirect, the
+// dashboard hub, and RoleGate so all three agree on the destination.
+export function getDashboardHome(role: string): string {
+  switch (role) {
+    case "admin":
+      return "/dashboard/admin"
+    case "seller":
+      return "/dashboard/seller"
+    default:
+      return "/dashboard/user"
+  }
+}

@@ -2,14 +2,36 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { XCircle } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
+import { useSession } from "@/lib/auth-client"
 
 function CancelContent() {
+  const router = useRouter()
   const searchParams = useSearchParams()
   const listingId = searchParams.get("listingId")
+  const { data: session, isPending } = useSession()
+
+  // Spec (ROUTING_AND_PAGES §2): /payment/cancel is for authenticated
+  // buyers — skeleton while the session hydrates, then /login if absent.
+  React.useEffect(() => {
+    if (isPending || session) return
+    router.replace("/login")
+  }, [isPending, session, router])
+
+  if (isPending) {
+    return (
+      <main className="bg-background py-16 sm:py-24">
+        <div className="container-app">
+          <div className="card-surface mx-auto flex min-h-64 max-w-lg items-center justify-center p-8 shadow-md">
+            <div className="size-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+          </div>
+        </div>
+      </main>
+    )
+  }
 
   return (
     <main className="bg-background py-16 sm:py-24">

@@ -9,7 +9,7 @@ import { toast } from "react-toastify"
 import { GoogleAuthButton } from "@/components/auth/google-auth-button"
 import { PasswordInput } from "@/components/auth/password-input"
 import { Button } from "@/components/ui/button"
-import { authClient } from "@/lib/auth-client"
+import { authClient, getDashboardHome, useSession } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
 interface LoginErrors {
@@ -19,11 +19,26 @@ interface LoginErrors {
 
 export function LoginForm() {
   const router = useRouter()
+  const { data: session } = useSession()
   const [email, setEmail] = React.useState("")
   const [password, setPassword] = React.useState("")
   const [rememberMe, setRememberMe] = React.useState(false)
   const [errors, setErrors] = React.useState<LoginErrors>({})
   const [isSubmitting, setIsSubmitting] = React.useState(false)
+
+  // A fresh sign-in navigates to "/" in handleSubmit below, so the
+  // already-authenticated redirect must not fire for that case.
+  const skipAutoRedirectRef = React.useRef(false)
+
+  const role =
+    (session?.user as { role?: string } | undefined)?.role || "user"
+
+  // Spec (ROUTING_AND_PAGES §2): /login is public but redirects users
+  // who are already authenticated to their role dashboard.
+  React.useEffect(() => {
+    if (!session || skipAutoRedirectRef.current) return
+    router.replace(getDashboardHome(role))
+  }, [session, role, router])
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -57,6 +72,7 @@ export function LoginForm() {
         return
       }
 
+      skipAutoRedirectRef.current = true
       toast.success("Signed in successfully! Redirecting...")
       router.push("/")
       router.refresh()

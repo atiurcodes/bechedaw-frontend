@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import {
   AlertCircle,
   CheckCircle2,
@@ -12,6 +12,7 @@ import {
 
 import { buttonVariants } from "@/components/ui/button"
 import { apiFetch, ApiError } from "@/lib/api-client"
+import { useSession } from "@/lib/auth-client"
 
 interface VerifyResult {
   paid: boolean
@@ -27,8 +28,14 @@ type VerifyState =
   | "error"
 
 function SuccessContent() {
+  const router = useRouter()
   const searchParams = useSearchParams()
   const sessionId = searchParams.get("session_id")
+  const { data: session, isPending: isSessionPending } = useSession()
+
+  // Booleans keep effect deps stable across session object identity changes.
+  const isAuthed = Boolean(session)
+  const authResolved = !isSessionPending
 
   const [state, setState] = React.useState<VerifyState>(() =>
     sessionId ? "verifying" : "error"
@@ -44,8 +51,17 @@ function SuccessContent() {
   const [isUnauthorized, setIsUnauthorized] = React.useState(false)
   const [attempt, setAttempt] = React.useState(0)
 
+  // Spec (ROUTING_AND_PAGES §2): /payment/success is for authenticated
+  // buyers — logged-out visitors are sent to /login once auth resolves.
   React.useEffect(() => {
-    if (!sessionId) return
+    if (!authResolved || isAuthed) return
+    router.replace("/login")
+  }, [authResolved, isAuthed, router])
+
+  React.useEffect(() => {
+    // Wait for session hydration before verifying so a signed-in buyer
+    // never gets a spurious 401, and a signed-out one never fires the call.
+    if (!sessionId || !isAuthed) return
 
     let cancelled = false
 
@@ -75,7 +91,7 @@ function SuccessContent() {
     return () => {
       cancelled = true
     }
-  }, [sessionId, attempt])
+  }, [sessionId, attempt, isAuthed])
 
   function handleRetry() {
     setState("verifying")
@@ -83,7 +99,9 @@ function SuccessContent() {
     setAttempt((prev) => prev + 1)
   }
 
-  if (state === "verifying") {
+  // Skeleton while the session hydrates (No Premature Redirect rule),
+  // then the verifying state once the API call is actually in flight.
+  if (isSessionPending || state === "verifying") {
     return (
       <CheckoutShell>
         <div className="flex flex-col items-center gap-4 py-6 text-center">
