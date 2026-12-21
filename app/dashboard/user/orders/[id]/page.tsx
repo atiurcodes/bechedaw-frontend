@@ -6,6 +6,7 @@ import { useParams } from "next/navigation"
 import {
   ArrowLeft,
   CheckCircle2,
+  Download,
   Package,
   Star,
   Truck,
@@ -21,6 +22,7 @@ import { PageHeader } from "@/components/dashboard/page-header"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { apiFetch, ApiError } from "@/lib/api-client"
 import { orderStatusUrl } from "@/lib/order-actions"
+import { openOrderReceipt } from "@/lib/receipt"
 import { useSession } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
@@ -181,6 +183,21 @@ export default function OrderDetailsPage() {
           : "Could not start checkout."
       )
       setIsPaying(false)
+    }
+  }
+
+  function handleReceipt() {
+    if (!order) return
+    const opened = openOrderReceipt({
+      orderId: order._id,
+      title: order.listingId?.title || "Listing",
+      amount: order.amount,
+      createdAt: order.createdAt,
+      paymentStatus: order.paymentStatus,
+      status: order.status,
+    })
+    if (!opened) {
+      toast.error("Allow popups to open your receipt.")
     }
   }
 
@@ -389,6 +406,18 @@ export default function OrderDetailsPage() {
                 <Star className="size-4" aria-hidden="true" />
                 Leave a Review
               </Link>
+            )}
+
+            {order.paymentStatus === "paid" && (
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full gap-2"
+                onClick={handleReceipt}
+              >
+                <Download className="size-4" aria-hidden="true" />
+                Download Receipt
+              </Button>
             )}
 
             <Link

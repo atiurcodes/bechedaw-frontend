@@ -3,7 +3,8 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowRight } from "lucide-react"
+import { ArrowRight, Star } from "lucide-react"
+import { toast } from "react-toastify"
 
 import { StatusBadge } from "@/components/dashboard/status-badge"
 import {
@@ -12,8 +13,10 @@ import {
   TableSkeleton,
 } from "@/components/dashboard/dashboard-states"
 import { PageHeader } from "@/components/dashboard/page-header"
-import { buttonVariants } from "@/components/ui/button"
-import { apiFetch } from "@/lib/api-client"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { apiFetch, ApiError } from "@/lib/api-client"
+import { orderStatusUrl } from "@/lib/order-actions"
+import { openOrderReceipt } from "@/lib/receipt"
 import { cn } from "@/lib/utils"
 
 interface Order {
@@ -45,6 +48,7 @@ export default function MyOrdersPage() {
     null
   )
   const [reloadKey, setReloadKey] = React.useState(0)
+  const [actionId, setActionId] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     let cancelled = false
@@ -78,6 +82,39 @@ export default function MyOrdersPage() {
     setReloadKey((k) => k + 1)
   }
 
+  async function handleMarkDelivered(orderId: string) {
+    setActionId(orderId)
+    try {
+      await apiFetch(orderStatusUrl(orderId, "delivered"), {
+        method: "PATCH",
+        body: { status: "delivered" },
+        requireAuth: true,
+      })
+      toast.success("Order marked as delivered.")
+      setReloadKey((k) => k + 1)
+    } catch (err: unknown) {
+      toast.error(
+        err instanceof ApiError ? err.message : "Could not update order."
+      )
+    } finally {
+      setActionId(null)
+    }
+  }
+
+  function handleReceipt(order: Order) {
+    const opened = openOrderReceipt({
+      orderId: order._id,
+      title: order.listingId?.title || "Listing",
+      amount: order.amount,
+      createdAt: order.createdAt,
+      paymentStatus: order.paymentStatus,
+      status: order.status,
+    })
+    if (!opened) {
+      toast.error("Allow popups to open your receipt.")
+    }
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -98,11 +135,14 @@ export default function MyOrdersPage() {
         />
       ) : (
         <div className="card-surface overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm">
+          <table className="w-full min-w-[960px] text-left text-sm">
             <thead>
               <tr className="border-b border-border">
                 <th className="px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                   Product
+                </th>
+                <th className="px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  Order ID
                 </th>
                 <th className="px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                   Date
@@ -144,6 +184,14 @@ export default function MyOrdersPage() {
                       </span>
                     </div>
                   </td>
+                  <td className="px-4 py-3">
+                    <span
+                      title={order._id}
+                      className="font-mono text-xs text-muted-foreground"
+                    >
+                      #{order._id.slice(-8).toUpperCase()}
+                    </span>
+                  </td>
                   <td className="px-4 py-3 text-muted-foreground">
                     {formatDate(order.createdAt)}
                   </td>
@@ -156,20 +204,68 @@ export default function MyOrdersPage() {
                   <td className="px-4 py-3">
                     <StatusBadge status={order.status} />
                   </td>
-                  <td className="px-4 py-3 text-right">
-                    <Link
-                      href={`/dashboard/user/orders/${order._id}`}
-                      className={cn(
-                        buttonVariants({
-                          variant: "outline",
-                          size: "sm",
-                        }),
-                        "gap-1"
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      {order.status === "shipped" && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={actionId === order._id}
+                          onClick={() => handleMarkDelivered(order._id)}
+                        >
+                          {actionId === order._id
+                            ? "Saving…"
+                            : "Mark Delivered"}
+                        </Button>
                       )}
-                    >
-                      Details
-                      <ArrowRight className="size-3.5" aria-hidden="true" />
-                    </Link>
+
+                      {order.status === "delivered" && (
+                        <Link
+                          href="/dashboard/user/reviews"
+                          className={cn(
+                            buttonVariants({
+                              variant: "default",
+                              size: "sm",
+                            }),
+                            "gap-1"
+                          )}
+                        >
+                          <Star
+                            className="size-3.5 fill-current"
+                            aria-hidden="true"
+                          />
+                          Leave Review
+                        </Link>
+                      )}
+
+                      {order.paymentStatus === "paid" && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleReceipt(order)}
+                        >
+                          Receipt
+                        </Button>
+                      )}
+
+                      <Link
+                        href={`/dashboard/user/orders/${order._id}`}
+                        className={cn(
+                          buttonVariants({
+                            variant: "outline",
+                            size: "sm",
+                          }),
+                          "gap-1"
+                        )}
+                      >
+                        Details
+                        <ArrowRight
+                          className="size-3.5"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </div>
                   </td>
                 </tr>
               ))}
