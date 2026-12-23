@@ -1,24 +1,27 @@
 "use client"
 
 import * as React from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
   ArrowRight,
+  Camera,
   CheckCircle2,
   Info,
   Loader2,
   Mail,
   ShoppingBag,
   Store,
+  Upload,
   User,
 } from "lucide-react"
-import { toast } from "react-toastify"
 
 import { GoogleAuthButton } from "@/components/auth/google-auth-button"
 import { PasswordInput } from "@/components/auth/password-input"
 import { Button } from "@/components/ui/button"
 import { authClient } from "@/lib/auth-client"
+import { uploadImageToCloudinary } from "@/lib/cloudinary"
 import { cn } from "@/lib/utils"
 
 type RegistrationRole = "user" | "seller"
@@ -49,6 +52,7 @@ const ROLE_OPTIONS: readonly {
 interface RegisterErrors {
   fullName?: string
   email?: string
+  profileImage?: string
   password?: string
   confirmPassword?: string
   terms?: string
@@ -56,17 +60,56 @@ interface RegisterErrors {
 
 export function RegisterForm() {
   const router = useRouter()
+  const fileInputRef = React.useRef<HTMLInputElement>(null)
+
   const [role, setRole] = React.useState<RegistrationRole>("user")
   const [fullName, setFullName] = React.useState("")
   const [email, setEmail] = React.useState("")
+  const [profileImage, setProfileImage] = React.useState("")
+  const [isUploadingImage, setIsUploadingImage] = React.useState(false)
+  const [uploadError, setUploadError] = React.useState<string | null>(null)
   const [password, setPassword] = React.useState("")
   const [confirmPassword, setConfirmPassword] = React.useState("")
   const [acceptedTerms, setAcceptedTerms] = React.useState(false)
   const [errors, setErrors] = React.useState<RegisterErrors>({})
+  const [apiError, setApiError] = React.useState<string | null>(null)
+  const [successMessage, setSuccessMessage] = React.useState<string | null>(
+    null
+  )
   const [isSubmitting, setIsSubmitting] = React.useState(false)
+
+  async function handleImageFileChange(
+    event: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    setUploadError(null)
+    setErrors((prev) => ({ ...prev, profileImage: undefined }))
+    setIsUploadingImage(true)
+
+    try {
+      const uploadedUrl = await uploadImageToCloudinary(
+        file,
+        "bechedaw/profiles"
+      )
+      setProfileImage(uploadedUrl)
+    } catch (err: unknown) {
+      setUploadError(
+        err instanceof Error ? err.message : "Failed to upload profile image."
+      )
+    } finally {
+      setIsUploadingImage(false)
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ""
+      }
+    }
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setApiError(null)
+    setSuccessMessage(null)
 
     const nextErrors: RegisterErrors = {}
 
@@ -75,6 +118,12 @@ export function RegisterForm() {
     }
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       nextErrors.email = "Please enter a valid email address."
+    }
+    if (!profileImage.trim()) {
+      nextErrors.profileImage =
+        "Please upload a profile image or provide an image URL."
+    } else if (!/^https?:\/\/.+/.test(profileImage.trim())) {
+      nextErrors.profileImage = "Profile image must be a valid http(s) URL."
     }
     if (
       password.length < 6 ||
@@ -98,25 +147,29 @@ export function RegisterForm() {
 
     setIsSubmitting(true)
     try {
+      const trimmedImage = profileImage.trim()
       const payload = {
         name: fullName.trim(),
         email: email.trim(),
         password,
+        image: trimmedImage,
+        profileImage: trimmedImage,
         role,
       } as Parameters<typeof authClient.signUp.email>[0] & {
         role: RegistrationRole
+        profileImage: string
       }
 
       const { error } = await authClient.signUp.email(payload)
 
       if (error) {
-        toast.error(
+        setApiError(
           error.message || "Registration failed. Please check your details."
         )
         return
       }
 
-      toast.success(
+      setSuccessMessage(
         role === "seller"
           ? "Account created! Your seller account is pending admin approval."
           : "Account created successfully! Redirecting..."
@@ -124,13 +177,15 @@ export function RegisterForm() {
       router.push("/")
       router.refresh()
     } catch {
-      toast.error(
+      setApiError(
         "Unable to connect to the server. Please make sure the API is running."
       )
     } finally {
       setIsSubmitting(false)
     }
   }
+
+  const isBusy = isSubmitting || isUploadingImage
 
   return (
     <div className="space-y-6">
@@ -146,7 +201,7 @@ export function RegisterForm() {
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {/* Account Role Selection */}
-        <fieldset className="space-y-2" disabled={isSubmitting}>
+        <fieldset className="space-y-2" disabled={isBusy}>
           <legend className="block text-sm font-medium text-foreground">
             Account Type
           </legend>
@@ -221,6 +276,115 @@ export function RegisterForm() {
           )}
         </fieldset>
 
+        {/* Profile Image (Cloudinary Upload + URL) */}
+        <div className="space-y-2">
+          <label
+            htmlFor="register-profile-image"
+            className="block text-sm font-medium text-foreground"
+          >
+            Profile Image
+          </label>
+
+          <div className="flex flex-col gap-3 rounded-[var(--radius-button)] border border-border bg-background p-3 sm:flex-row sm:items-center">
+            <div className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-card">
+              {profileImage && /^https?:\/\/.+/.test(profileImage.trim()) ? (
+                <Image
+                  src={profileImage.trim()}
+                  alt="Profile preview"
+                  fill
+                  unoptimized
+                  className="object-cover"
+                />
+              ) : (
+                <Camera
+                  className="size-5 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              )}
+            </div>
+
+            <div className="flex flex-1 flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  onChange={handleImageFileChange}
+                  disabled={isBusy}
+                  className="sr-only"
+                  aria-label="Upload profile image file"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isBusy}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  {isUploadingImage ? (
+                    <>
+                      <Loader2
+                        className="size-3.5 animate-spin"
+                        aria-hidden="true"
+                      />
+                      <span>Uploading...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="size-3.5" aria-hidden="true" />
+                      <span>Upload Photo</span>
+                    </>
+                  )}
+                </Button>
+                <span className="text-xs text-muted-foreground">
+                  JPG, PNG, WebP (max 5 MB)
+                </span>
+              </div>
+
+              <input
+                id="register-profile-image"
+                type="url"
+                disabled={isBusy}
+                value={profileImage}
+                onChange={(e) => {
+                  setProfileImage(e.target.value)
+                  setUploadError(null)
+                  if (errors.profileImage) {
+                    setErrors((prev) => ({ ...prev, profileImage: undefined }))
+                  }
+                }}
+                placeholder="Or paste an image URL (https://...)"
+                aria-invalid={Boolean(errors.profileImage)}
+                aria-describedby={
+                  errors.profileImage
+                    ? "register-profile-image-error"
+                    : undefined
+                }
+                className={cn(
+                  "h-9 w-full rounded-[var(--radius-button)] border border-border bg-card px-3 text-xs text-foreground placeholder:text-muted-foreground transition-colors focus:border-ring focus:outline-none disabled:opacity-60",
+                  errors.profileImage &&
+                    "border-destructive focus:border-destructive"
+                )}
+              />
+            </div>
+          </div>
+
+          {uploadError && (
+            <p role="alert" className="text-xs font-medium text-destructive">
+              {uploadError}
+            </p>
+          )}
+          {errors.profileImage && (
+            <p
+              id="register-profile-image-error"
+              role="alert"
+              className="text-xs font-medium text-destructive"
+            >
+              {errors.profileImage}
+            </p>
+          )}
+        </div>
+
         {/* Full Name */}
         <div className="space-y-1.5">
           <label
@@ -238,7 +402,7 @@ export function RegisterForm() {
               id="register-name"
               type="text"
               autoComplete="name"
-              disabled={isSubmitting}
+              disabled={isBusy}
               value={fullName}
               onChange={(e) => {
                 setFullName(e.target.value)
@@ -246,7 +410,7 @@ export function RegisterForm() {
                   setErrors((prev) => ({ ...prev, fullName: undefined }))
                 }
               }}
-              placeholder="Enter your name"
+              placeholder="Arafat Rahman"
               aria-invalid={Boolean(errors.fullName)}
               aria-describedby={
                 errors.fullName ? "register-name-error" : undefined
@@ -285,7 +449,7 @@ export function RegisterForm() {
               id="register-email"
               type="email"
               autoComplete="email"
-              disabled={isSubmitting}
+              disabled={isBusy}
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value)
@@ -327,7 +491,7 @@ export function RegisterForm() {
             <PasswordInput
               id="register-password"
               autoComplete="new-password"
-              disabled={isSubmitting}
+              disabled={isBusy}
               value={password}
               onChange={(e) => {
                 setPassword(e.target.value)
@@ -359,7 +523,7 @@ export function RegisterForm() {
             <PasswordInput
               id="register-confirm-password"
               autoComplete="new-password"
-              disabled={isSubmitting}
+              disabled={isBusy}
               value={confirmPassword}
               onChange={(e) => {
                 setConfirmPassword(e.target.value)
@@ -399,7 +563,7 @@ export function RegisterForm() {
             <input
               id="register-terms"
               type="checkbox"
-              disabled={isSubmitting}
+              disabled={isBusy}
               checked={acceptedTerms}
               onChange={(e) => {
                 setAcceptedTerms(e.target.checked)
@@ -435,10 +599,28 @@ export function RegisterForm() {
           )}
         </div>
 
+        {apiError && (
+          <p
+            role="alert"
+            className="rounded-[var(--radius-button)] border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
+          >
+            {apiError}
+          </p>
+        )}
+
+        {successMessage && (
+          <p
+            role="status"
+            className="rounded-[var(--radius-button)] border border-success/30 bg-success/10 px-3.5 py-2.5 text-xs font-medium text-success"
+          >
+            {successMessage}
+          </p>
+        )}
+
         <Button
           type="submit"
           size="lg"
-          disabled={isSubmitting}
+          disabled={isBusy}
           className="w-full font-semibold"
         >
           {isSubmitting ? (
