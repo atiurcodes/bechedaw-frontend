@@ -1,9 +1,10 @@
 import {
   BadgeCheck,
   ClipboardCheck,
-  LifeBuoy,
   Lock,
   ShieldCheck,
+  Sparkles,
+  Star,
 } from "lucide-react"
 
 import {
@@ -11,13 +12,7 @@ import {
   type TrustFeatureCardProps,
 } from "@/components/home/trust-feature-card"
 
-const TRUST_FEATURES: readonly TrustFeatureCardProps[] = [
-  {
-    title: "Admin Moderated Listings",
-    description:
-      "Listings are reviewed before publication to help keep descriptions accurate and prevent misleading posts.",
-    icon: ClipboardCheck,
-  },
+const WHY_CHOOSE_FEATURES: readonly TrustFeatureCardProps[] = [
   {
     title: "Verified Sellers",
     description:
@@ -25,16 +20,28 @@ const TRUST_FEATURES: readonly TrustFeatureCardProps[] = [
     icon: BadgeCheck,
   },
   {
+    title: "Moderated Listings",
+    description:
+      "Every listing is reviewed by an admin before publication to keep product details accurate and trustworthy.",
+    icon: ClipboardCheck,
+  },
+  {
     title: "Secure Payments",
     description:
-      "Online checkout is built around server-verified payment processing rather than risky manual transfers.",
+      "Online checkout uses server-verified Stripe payment processing rather than risky manual transfers.",
     icon: Lock,
   },
   {
-    title: "Report & Support",
+    title: "Community Reviews",
     description:
-      "Community members can flag suspicious activity and reach out for order, account, or listing assistance.",
-    icon: LifeBuoy,
+      "Verified buyers can rate and review completed orders so the community can shop with real confidence.",
+    icon: Star,
+  },
+  {
+    title: "AI Shopping Assistant",
+    description:
+      "Bechedaw Assistant helps you find matching pre-owned listings faster using live marketplace data.",
+    icon: Sparkles,
   },
 ] as const
 
@@ -48,7 +55,7 @@ export function TrustSafety() {
         <div className="mx-auto max-w-2xl space-y-3 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1 text-xs font-semibold text-primary shadow-xs">
             <ShieldCheck className="size-3.5" aria-hidden="true" />
-            <span>Trust &amp; Safety</span>
+            <span>Why Choose Bechedaw.com?</span>
           </div>
           <h2
             id="trust-safety-heading"
@@ -57,13 +64,13 @@ export function TrustSafety() {
             Built for safer community trade
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Bechedaw.com is structured around clear moderation, seller
-            accountability, and protected transactions.
+            Bechedaw.com combines seller verification, listing moderation,
+            protected payments, reviews, and AI discovery.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {TRUST_FEATURES.map((feature) => (
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {WHY_CHOOSE_FEATURES.map((feature) => (
             <TrustFeatureCard key={feature.title} {...feature} />
           ))}
         </div>
