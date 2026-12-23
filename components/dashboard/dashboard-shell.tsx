@@ -23,6 +23,7 @@ import {
   Wallet,
 } from "lucide-react"
 
+import { NotificationBell } from "@/components/dashboard/notification-bell"
 import { useSession, signOut } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
@@ -327,6 +328,7 @@ export function DashboardShell({
           </div>
 
           <div className="flex items-center gap-3">
+            <NotificationBell />
             <Link
               href="/"
               className="hidden text-sm font-medium text-muted-foreground hover:text-foreground sm:block"
