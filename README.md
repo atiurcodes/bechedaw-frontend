@@ -1,96 +1,97 @@
-# Bechedaw.com — Frontend Web Application (`web/`)
+# Bechedaw.com — Community Buy & Sell Marketplace (`web/`)
 
-Frontend web repository for **Bechedaw.com**, a full-stack, role-based community buy-and-sell marketplace for pre-owned goods.
+**Bechedaw.com** is a full-stack, role-based community marketplace where users can buy and sell pre-owned goods safely. It replaces fragmented social media buy-and-sell groups with verified sellers, admin-moderated listings, backend-driven search and filtering, Stripe checkout, buyer reviews, MongoDB aggregation analytics, and **Bechedaw Assistant** (an AI shopping assistant powered by Google Gemini).
 
-> **Repository Boundary:** This directory (`web/`) is an **independent Git repository** with its own `package.json`, environment variables, and Vercel deployment. It communicates with the backend (`api/`) strictly through HTTPS REST APIs.
-
----
-
-## 1. Project Overview
-
-**Bechedaw.com** provides a trusted, searchable marketplace where community members can list pre-owned products (after seller verification and listing moderation), browse and filter goods, pay securely via Stripe, leave reviews on delivered orders, and discover items using **Bechedaw Assistant** (AI shopping assistant).
+> **Repository Boundary:** This directory (`web/`) is an **independent Git repository** with its own `package.json`, environment variables, and Vercel deployment. It communicates with the backend (`api/`) strictly over HTTPS REST APIs.
 
 ---
 
-## 2. Technology Stack
+## Live URL & Test Credentials
 
-| Layer | Selected Technology |
-| :--- | :--- |
-| Framework | Next.js (App Router) |
-| Language | TypeScript |
-| Styling | Tailwind CSS |
-| UI Components | shadcn/ui |
-| Animations | Framer Motion |
-| Authentication Client | Better Auth Client SDK + JWT (`REQUIRES VERIFICATION`) |
-| Deployment | Vercel |
+- **Live Site URL:** `https://your-web-domain.vercel.app` *(Update after Vercel deployment)*
+- **Backend API URL:** `https://your-api-domain.vercel.app` *(Update after Vercel deployment)*
 
----
-
-## 3. Mandatory vs. Optional Scope
-
-- **Mandatory Features:**
-  - Public pages (Home, Browse Listings, Listing Details, Categories, About Us, Contact, 404, Unauthorized).
-  - Registration (Buy/Sell role selection), Login, Become a Seller upgrade flow, Better Auth + JWT session persistence on refresh.
-  - Role-specific dashboards: User (`/dashboard/user`), Seller (`/dashboard/seller` gated by `sellerStatus = approved`), Admin (`/dashboard/admin`).
-  - Backend-driven search, filtering, sorting, and pagination (Challenge 2).
-  - Stripe checkout flow & payment history views.
-  - **Bechedaw Assistant** AI chat interface (Challenge 1).
-  - Skeleton loaders, toast notifications, responsive design, confirmation dialogs, and 20+ meaningful client commits.
-- **Optional Features (For Distinction — No Marks):**
-  - Wishlist page (`/dashboard/user/wishlist`) / price-drop notifications, PDF receipt download, featured listing promotion, email notifications, real-time messaging.
-- **Open Decisions / Unverified Items:**
-  - `OPEN DECISION`: Listing `approved` vs `active` status handling.
-  - `OPEN DECISION`: Media/document upload integration (`images[]`, `profileImage`, `nidOrDocument`).
-  - `REQUIRES VERIFICATION`: Better Auth client token retrieval & cross-origin Vercel session behavior.
+### Test Credentials (All 3 Roles)
+*(Populate with your seeded/created production test accounts before final submission)*
+- **Admin:** `admin@bechedaw.com` / `Password123`
+- **Seller (Approved):** `seller@bechedaw.com` / `Password123`
+- **User (Buyer):** `buyer@bechedaw.com` / `Password123`
 
 ---
 
-## 4. Documentation Index
+## Key Features Implemented
 
-| Document | Purpose |
-| :--- | :--- |
-| [DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) | Visual identity, Tailwind/shadcn tokens, card uniformity, Framer Motion, and responsive rules |
-| [ROUTING_AND_PAGES.md](./docs/ROUTING_AND_PAGES.md) | Complete App Router map, route protection, and Vercel refresh safety |
-| [COMPONENTS.md](./docs/COMPONENTS.md) | Layout, listing, AI chat, dashboard, and UI state component architecture |
-| [AUTH_INTEGRATION.md](./docs/AUTH_INTEGRATION.md) | Better Auth client, JWT attachment, refresh persistence, and `REQUIRES VERIFICATION` items |
-| [API_INTEGRATION.md](./docs/API_INTEGRATION.md) | REST client wrapper, URL-synced search/filter/pagination, and error handling |
-| [DASHBOARDS.md](./docs/DASHBOARDS.md) | User, Seller, and Admin dashboard views, charts, and actions |
-
----
-
-## 5. Requirement Traceability Matrix (Frontend)
-
-| Assignment Requirement | Covered In |
-| :--- | :--- |
-| Navbar, Footer, Responsive Layout & Brand Identity | [DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md), [COMPONENTS.md](./docs/COMPONENTS.md) |
-| All Public, Auth, Checkout & Error Pages (404, Unauthorized) | [ROUTING_AND_PAGES.md](./docs/ROUTING_AND_PAGES.md) |
-| Home Page Sections (Hero, Featured, How It Works, Categories, Why Choose, Testimonials, CTA) | [ROUTING_AND_PAGES.md](./docs/ROUTING_AND_PAGES.md), [COMPONENTS.md](./docs/COMPONENTS.md) |
-| Authentication, Role Selection & Refresh Persistence | [AUTH_INTEGRATION.md](./docs/AUTH_INTEGRATION.md) |
-| User, Seller (Approved Gate) & Admin Dashboards | [DASHBOARDS.md](./docs/DASHBOARDS.md), [ROUTING_AND_PAGES.md](./docs/ROUTING_AND_PAGES.md) |
-| Challenge 1: AI Chat UI (loading & error states) | [COMPONENTS.md](./docs/COMPONENTS.md), [API_INTEGRATION.md](./docs/API_INTEGRATION.md) |
-| Challenge 2: Backend Search, Filter, Sort, Pagination UI | [API_INTEGRATION.md](./docs/API_INTEGRATION.md), [COMPONENTS.md](./docs/COMPONENTS.md) |
-| UI/UX Consistency, Skeletons, Toasts & Confirmation Dialogs | [DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md), [COMPONENTS.md](./docs/COMPONENTS.md) |
+- **Public Marketplace & Design System:**
+  - Responsive Navbar (search bar, role-aware user dropdown, mobile drawer) and Footer (X logo, newsletter UI).
+  - Light, Dark, and System themes (`next-themes`) with a custom Crisp Neutral + Crimson Red token system.
+  - Animated Homepage (`framer-motion`): Hero, Featured Listings, How It Works, Popular Categories, Trust & Safety, Testimonials, Seller CTA.
+  - Dedicated pages: `/listings` (backend search, category, price range, condition, location, sort, pagination), `/listings/[id]`, `/categories`, `/categories/[id]`, `/about`, `/contact`, `/terms`, `/unauthorized`, and custom `404`.
+- **Authentication & Onboarding (Better Auth + JWT):**
+  - `/register` with **I want to Buy** (`user`) and **I want to Sell** (`seller` with `pending` approval notice), Cloudinary profile image upload, and password validation.
+  - `/login` with session persistence across page reloads.
+  - `/become-seller` upgrade application flow.
+- **Role-Based Dashboards (`/dashboard`):**
+  - **User (Buyer):** Overview, My Orders, Order Details (Mark as Delivered, Leave Review), My Payments, My Reviews, Wishlist, Become a Seller, Profile.
+  - **Seller (Approved Gate):** Overview + Revenue Trend chart, My Listings, Create/Edit Listing, My Sales (Mark Shipped/Delivered), My Purchases, Profile.
+  - **Admin:** Overview + MongoDB Aggregation charts, Manage Users (ban/unban, promote to seller), Manage Sellers (approve/reject applications), Manage Listings (approve/reject/feature), Manage Categories, Manage Orders (refunds), Transactions, Reviews.
+  - **In-App Notification Bell:** Real-time dashboard notification dropdown for listing approvals, seller decisions, orders, payments, and status updates.
+- **Stripe Checkout & AI Assistant:**
+  - `/checkout/[listingId]`, `/payment/success`, `/payment/cancel`.
+  - **Bechedaw Assistant:** Global floating AI shopping assistant grounded in live database listings via `POST /api/ai/chat`.
 
 ---
 
-## 6. Environment Variables & Submission Placeholders
+## NPM Packages Used
+
+### Dependencies (`web/package.json`)
+- `next` (`16.5.1`) — React framework (App Router)
+- `react` & `react-dom` (`19.3.1`) — UI library
+- `better-auth` (`^1.7.30`) — Better Auth React client & JWT client plugin
+- `framer-motion` — Entrance & scroll-reveal animations
+- `lucide-react` (`^1.94.0`) — Iconography
+- `next-themes` (`^0.4.6`) — Light / Dark / System theme management
+- `react-toastify` (`^11.2.0`) — Toast notifications
+- `@base-ui/react` (`^1.9.0`), `shadcn` (`^4.24.1`), `class-variance-authority` (`^0.7.1`), `cn` (`^0.5.2`), `tw-animate-css` (`^1.5.0`) — UI primitives and styling helpers
+
+### Dev Dependencies
+- `typescript` (`^5`), `tailwindcss` (`^4`), `@tailwindcss/postcss` (`^4`), `eslint` (`^10`), `eslint-config-next` (`16.5.1`), `prettier` (`^3.10.2`), `prettier-plugin-tailwindcss` (`^0.8.1`), `@types/node`, `@types/react`, `@types/react-dom`
+
+---
+
+## Environment Variables
+
+Create `web/.env` (see `web/.env.example`):
 
 ```env
-NEXT_PUBLIC_API_URL=
+NEXT_PUBLIC_API_URL=http://localhost:5000
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=
+NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
 ```
 
-### Submission Details (To Be Populated Before Final Submission)
-- **Live Site URL:** `TBD`
-- **Admin Test Credentials:** `TBD`
-- **Seller Test Credentials:** `TBD`
-- **User (Buyer) Test Credentials:** `TBD`
-- **NPM Packages Used:** `TBD` (populate from `web/package.json` after installation)
+---
+
+## Local Development
+
+```bash
+npm install
+npm run dev
+```
+
+Validation commands:
+```bash
+npm run typecheck
+npm run lint
+npm run build
+```
 
 ---
 
-## 7. Git & Submission Checklist
+## Documentation Index
 
-- [ ] Initialize Git only inside `web/` (never in parent `bechedaw/`).
-- [ ] Maintain at least **20 meaningful commits** with descriptive messages.
-- [ ] Verify refreshing any private/public route in production does not cause 404 or unwanted login redirects.
+- [DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md)
+- [ROUTING_AND_PAGES.md](./docs/ROUTING_AND_PAGES.md)
+- [COMPONENTS.md](./docs/COMPONENTS.md)
+- [AUTH_INTEGRATION.md](./docs/AUTH_INTEGRATION.md)
+- [API_INTEGRATION.md](./docs/API_INTEGRATION.md)
+- [DASHBOARDS.md](./docs/DASHBOARDS.md)
