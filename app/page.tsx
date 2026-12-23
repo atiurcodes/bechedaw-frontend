@@ -7,6 +7,7 @@ import { HowItWorks } from "@/components/home/how-it-works"
 import { SellerCTA } from "@/components/home/seller-cta"
 import { Testimonials } from "@/components/home/testimonials"
 import { TrustSafety } from "@/components/home/trust-safety"
+import { MotionHero, MotionReveal } from "@/components/ui/motion-reveal"
 
 export const metadata: Metadata = {
   title: "Bechedaw.com — Buy & Sell Pre-Owned Goods",
@@ -17,13 +18,27 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <main>
-      <HeroSection />
-      <FeaturedListings />
-      <HowItWorks />
-      <FeaturedCategories />
-      <TrustSafety />
-      <Testimonials />
-      <SellerCTA />
+      <MotionHero>
+        <HeroSection />
+      </MotionHero>
+      <MotionReveal>
+        <FeaturedListings />
+      </MotionReveal>
+      <MotionReveal>
+        <HowItWorks />
+      </MotionReveal>
+      <MotionReveal>
+        <FeaturedCategories />
+      </MotionReveal>
+      <MotionReveal>
+        <TrustSafety />
+      </MotionReveal>
+      <MotionReveal>
+        <Testimonials />
+      </MotionReveal>
+      <MotionReveal>
+        <SellerCTA />
+      </MotionReveal>
     </main>
   )
 }
