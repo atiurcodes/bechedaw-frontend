@@ -1,4 +1,4 @@
-import { Search, ShieldCheck, UserPlus } from "lucide-react"
+import { Search, ShieldCheck, Star, UserPlus } from "lucide-react"
 
 import {
   HowItWorksStep,
@@ -10,22 +10,29 @@ const HOW_IT_WORKS_STEPS: readonly HowItWorksStepProps[] = [
     stepNumber: "01",
     title: "Create Your Account",
     description:
-      "Sign up in seconds as a buyer, or apply as a verified seller to start listing your pre-owned goods.",
+      "Sign up in seconds as a Buyer, or register as a Seller and get verified by an admin.",
     icon: UserPlus,
   },
   {
     stepNumber: "02",
-    title: "Explore Listings",
+    title: "List or Browse Listings",
     description:
-      "Browse moderated categories, filter by price, condition, and location, or get instant help from our AI assistant.",
+      "Publish your pre-owned items for moderation or search and filter community listings.",
     icon: Search,
   },
   {
     stepNumber: "03",
-    title: "Buy & Sell Securely",
+    title: "Complete a Secure Transaction",
     description:
-      "Complete protected online payments, track your order delivery, and share trusted community reviews.",
+      "Confirm shipping details and pay safely online with server-verified Stripe checkout.",
     icon: ShieldCheck,
+  },
+  {
+    stepNumber: "04",
+    title: "Receive & Leave a Review",
+    description:
+      "Mark your order as delivered once it arrives and share a trusted rating and review.",
+    icon: Star,
   },
 ] as const
 
@@ -44,11 +51,11 @@ export function HowItWorks() {
             id="how-it-works-heading"
             className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
           >
-            How Bechedaw Works
+            How BecheDaw.com Works
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-            A clear, moderated workflow designed to make buying and selling
-            pre-owned items safe and effortless.
+            Four clear steps designed to make buying and selling pre-owned
+            items safe, verified, and effortless.
           </p>
         </div>
 
@@ -56,10 +63,10 @@ export function HowItWorks() {
           {/* Subtle desktop connecting line between steps */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-12 right-[16%] left-[16%] hidden border-t-2 border-dashed border-primary/30 lg:block"
+            className="pointer-events-none absolute top-12 right-[12%] left-[12%] hidden border-t-2 border-dashed border-primary/30 lg:block"
           />
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
             {HOW_IT_WORKS_STEPS.map((step) => (
               <HowItWorksStep key={step.stepNumber} {...step} />
             ))}
