@@ -359,7 +359,6 @@ export function BechedawAssistant() {
                     <span className="size-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.2s]" />
                     <span className="size-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.1s]" />
                     <span className="size-1.5 animate-bounce rounded-full bg-primary" />
-                    <span className="ml-1">Finding matches...</span>
                   </div>
                 </div>
               )}

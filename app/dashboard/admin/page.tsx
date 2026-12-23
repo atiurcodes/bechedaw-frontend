@@ -35,6 +35,15 @@ interface TopCategory {
   count: number
 }
 
+interface SellerApplicationTrend {
+  year: number
+  month: number
+  total: number
+  approved: number
+  rejected: number
+  pending: number
+}
+
 interface AdminStats {
   totalUsers: number
   totalSellers: number
@@ -51,6 +60,7 @@ interface AdminStats {
   monthlyOrders: MonthlyPoint[]
   monthlyListings: MonthlyPoint[]
   topCategories: TopCategory[]
+  sellerApplicationTrends?: SellerApplicationTrend[]
 }
 
 const MONTH_NAMES = [
@@ -336,29 +346,80 @@ export default function AdminOverviewPage() {
         </section>
       </div>
 
-      {/* Listing trend */}
-      <section
-        aria-labelledby="listing-trend-heading"
-        className="card-surface"
-      >
-        <div className="border-b border-border px-5 py-4">
-          <h2
-            id="listing-trend-heading"
-            className="text-sm font-semibold text-card-foreground"
-          >
-            Monthly Listings
-          </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Last 12 months of listings created
-          </p>
-        </div>
-        <MonthlyBarChart
-          points={stats?.monthlyListings ?? []}
-          unit="listings"
-          emptyTitle="No listing data yet"
-          emptyDescription="Monthly listing trends will appear once sellers add items."
-        />
-      </section>
+      {/* Listing & Seller Approval trends */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section
+          aria-labelledby="listing-trend-heading"
+          className="card-surface"
+        >
+          <div className="border-b border-border px-5 py-4">
+            <h2
+              id="listing-trend-heading"
+              className="text-sm font-semibold text-card-foreground"
+            >
+              Monthly Listings
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Last 12 months of listings created
+            </p>
+          </div>
+          <MonthlyBarChart
+            points={stats?.monthlyListings ?? []}
+            unit="listings"
+            emptyTitle="No listing data yet"
+            emptyDescription="Monthly listing trends will appear once sellers add items."
+          />
+        </section>
+
+        <section
+          aria-labelledby="seller-approval-trends-heading"
+          className="card-surface"
+        >
+          <div className="border-b border-border px-5 py-4">
+            <h2
+              id="seller-approval-trends-heading"
+              className="text-sm font-semibold text-card-foreground"
+            >
+              Seller Application Trends
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Monthly seller applications by approval status
+            </p>
+          </div>
+          {(stats?.sellerApplicationTrends ?? []).length === 0 ? (
+            <div className="px-5 py-8">
+              <EmptyState
+                title="No seller application data yet"
+                description="Approval trends will appear once users apply to become sellers."
+              />
+            </div>
+          ) : (
+            <ul className="divide-y divide-border">
+              {(stats?.sellerApplicationTrends ?? []).map((trend) => (
+                <li
+                  key={`${trend.year}-${trend.month}`}
+                  className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-xs"
+                >
+                  <span className="font-semibold text-card-foreground">
+                    {MONTH_NAMES[trend.month - 1]} {trend.year}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded bg-success/10 px-2 py-0.5 font-medium text-success">
+                      {trend.approved} approved
+                    </span>
+                    <span className="rounded bg-warning/10 px-2 py-0.5 font-medium text-warning">
+                      {trend.pending} pending
+                    </span>
+                    <span className="rounded bg-destructive/10 px-2 py-0.5 font-medium text-destructive">
+                      {trend.rejected} rejected
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
 
       {/* Quick actions */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
