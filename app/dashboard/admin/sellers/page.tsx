@@ -119,6 +119,11 @@ export default function AdminSellersPage() {
   )
 }
 
+type PendingSellerAction = {
+  seller: SellerAccount
+  status: "approved" | "rejected"
+} | null
+
 function SellerAccountsSection() {
   const [sellers, setSellers] = React.useState<SellerAccount[]>([])
   const [meta, setMeta] = React.useState<ApiPaginationMeta | null>(null)
@@ -135,6 +140,9 @@ function SellerAccountsSection() {
   const [suspendTarget, setSuspendTarget] =
     React.useState<SellerAccount | null>(null)
   const [suspending, setSuspending] = React.useState(false)
+  const [statusTarget, setStatusTarget] =
+    React.useState<PendingSellerAction>(null)
+  const [updatingStatus, setUpdatingStatus] = React.useState(false)
   const [detailsUser, setDetailsUser] =
     React.useState<SellerAccount | null>(null)
 
@@ -211,6 +219,33 @@ function SellerAccountsSection() {
       setSuspendTarget(null)
     } finally {
       setSuspending(false)
+    }
+  }
+
+  async function handleSellerStatusUpdate() {
+    if (!statusTarget) return
+    setUpdatingStatus(true)
+
+    try {
+      await apiFetch(`/api/users/${statusTarget.seller._id}/seller-status`, {
+        method: "PATCH",
+        body: { sellerStatus: statusTarget.status },
+        requireAuth: true,
+      })
+      toast.success(
+        statusTarget.status === "approved"
+          ? `${statusTarget.seller.name} approved as a seller.`
+          : `${statusTarget.seller.name} rejected.`
+      )
+      setStatusTarget(null)
+      setReloadKey((k) => k + 1)
+    } catch (err: unknown) {
+      toast.error(
+        err instanceof ApiError ? err.message : "Status update failed."
+      )
+      setStatusTarget(null)
+    } finally {
+      setUpdatingStatus(false)
     }
   }
 
@@ -331,6 +366,46 @@ function SellerAccountsSection() {
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-2">
+                      {!seller.isBanned &&
+                        seller.sellerStatus !== "approved" && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setStatusTarget({
+                                seller,
+                                status: "approved",
+                              })
+                            }
+                            aria-label={`Approve ${seller.name}`}
+                            className="inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-button)] border border-success/30 bg-success/10 px-2.5 text-xs font-semibold text-success transition-colors hover:bg-success/20"
+                          >
+                            <CheckCircle2
+                              className="size-3.5"
+                              aria-hidden="true"
+                            />
+                            Approve
+                          </button>
+                        )}
+                      {!seller.isBanned &&
+                        (seller.sellerStatus || "pending") === "pending" && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setStatusTarget({
+                                seller,
+                                status: "rejected",
+                              })
+                            }
+                            aria-label={`Reject ${seller.name}`}
+                            className="inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-button)] border border-destructive/30 bg-destructive/10 px-2.5 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/20"
+                          >
+                            <XCircle
+                              className="size-3.5"
+                              aria-hidden="true"
+                            />
+                            Reject
+                          </button>
+                        )}
                       <button
                         type="button"
                         onClick={() => setDetailsUser(seller)}
@@ -379,6 +454,27 @@ function SellerAccountsSection() {
           )}
         </div>
       )}
+
+      <ConfirmDialog
+        open={statusTarget !== null}
+        title={
+          statusTarget?.status === "approved"
+            ? "Approve seller?"
+            : "Reject seller?"
+        }
+        message={
+          statusTarget?.status === "approved"
+            ? `${statusTarget.seller.name} will gain full seller access and can create listings immediately.`
+            : `${statusTarget?.seller.name ?? "This seller"} will be marked as rejected and cannot create listings.`
+        }
+        confirmLabel={
+          statusTarget?.status === "approved" ? "Approve" : "Reject"
+        }
+        destructive={statusTarget?.status === "rejected"}
+        loading={updatingStatus}
+        onConfirm={handleSellerStatusUpdate}
+        onCancel={() => setStatusTarget(null)}
+      />
 
       <ConfirmDialog
         open={suspendTarget !== null}
