@@ -159,6 +159,16 @@ export function Navbar() {
             ) : currentUser ? (
               <>
                 <Link
+                  href={getRoleDashboardPath(userRole)}
+                  className={buttonVariants({
+                    variant: "outline",
+                    size: "default",
+                  })}
+                >
+                  <LayoutDashboard className="size-4 text-primary" aria-hidden="true" />
+                  <span>Dashboard</span>
+                </Link>
+                <Link
                   href={AUTH_NAV_LINKS.sellItem.href}
                   className={buttonVariants({
                     variant: "default",

@@ -8,8 +8,8 @@
 
 ## Live URL & Test Credentials
 
-- **Live Site URL:** `https://your-web-domain.vercel.app` *(Update after Vercel deployment)*
-- **Backend API URL:** `https://your-api-domain.vercel.app` *(Update after Vercel deployment)*
+- **Live Site URL:** `https://bechedaw-frontend-eosin.vercel.app`
+- **Backend API URL:** `https://bechedaw-backend-rouge.vercel.app`
 
 ### Test Credentials (All 3 Roles)
 *(Populate with your seeded/created production test accounts before final submission)*
