@@ -78,6 +78,12 @@ export function BechedawAssistant() {
   }, [messages, isLoading, open])
 
   React.useEffect(() => {
+    if (open && !isLoading) {
+      inputRef.current?.focus()
+    }
+  }, [open, isLoading])
+
+  React.useEffect(() => {
     if (!open) return
 
     function handleKeyDown(event: KeyboardEvent) {
