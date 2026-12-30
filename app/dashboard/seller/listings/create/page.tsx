@@ -2,9 +2,10 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { AlertCircle, ArrowLeft, CheckCircle2, X } from "lucide-react"
+import { AlertCircle, ArrowLeft, CheckCircle2 } from "lucide-react"
 import { toast } from "react-toastify"
 
+import { ListingImagesField } from "@/components/dashboard/listing-images-field"
 import { ErrorState, TableSkeleton } from "@/components/dashboard/dashboard-states"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -43,7 +44,6 @@ export default function CreateListingPage() {
   const [condition, setCondition] = React.useState("used")
   const [price, setPrice] = React.useState("")
   const [location, setLocation] = React.useState("")
-  const [imageInput, setImageInput] = React.useState("")
   const [images, setImages] = React.useState<string[]>([])
 
   const [submitting, setSubmitting] = React.useState(false)
@@ -77,26 +77,6 @@ export default function CreateListingPage() {
       cancelled = true
     }
   }, [reloadKey])
-
-  function handleAddImage() {
-    const url = imageInput.trim()
-    if (!url) return
-    if (images.length >= 8) {
-      setError("Maximum 8 images allowed.")
-      return
-    }
-    if (!/^https?:\/\//.test(url)) {
-      setError("Image must be a valid URL starting with http(s)://")
-      return
-    }
-    setImages((prev) => [...prev, url])
-    setImageInput("")
-    setError(null)
-  }
-
-  function handleRemoveImage(url: string) {
-    setImages((prev) => prev.filter((u) => u !== url))
-  }
 
   function validate(): boolean {
     const errs: Record<string, string> = {}
@@ -336,71 +316,12 @@ export default function CreateListingPage() {
           </div>
         </div>
 
-        {/* Images */}
-        <div className="space-y-2">
-          <label htmlFor="listing-image-url" className={LABEL_CLASS}>
-            Images *{" "}
-            <span className="font-normal text-muted-foreground">
-              ({images.length}/8)
-            </span>
-          </label>
-          <div className="flex gap-2">
-            <input
-              id="listing-image-url"
-              type="url"
-              value={imageInput}
-              onChange={(e) => setImageInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault()
-                  handleAddImage()
-                }
-              }}
-              placeholder="https://example.com/photo.jpg"
-              className={INPUT_CLASS}
-            />
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleAddImage}
-              disabled={images.length >= 8}
-            >
-              Add
-            </Button>
-          </div>
-
-          {fieldErrors.images && (
-            <p className="text-xs font-medium text-destructive">
-              {fieldErrors.images}
-            </p>
-          )}
-
-          {images.length > 0 && (
-            <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {images.map((url) => (
-                <li
-                  key={url}
-                  className="group relative aspect-square overflow-hidden rounded-[var(--radius-button)] border border-border bg-muted"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={url}
-                    alt="Listing preview"
-                    className="size-full object-cover"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveImage(url)}
-                    aria-label="Remove image"
-                    className="absolute top-1 right-1 flex size-6 items-center justify-center rounded-full bg-card/90 text-destructive shadow-sm opacity-0 transition-opacity group-hover:opacity-100"
-                  >
-                    <X className="size-3.5" aria-hidden="true" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <ListingImagesField
+          images={images}
+          onChange={setImages}
+          onError={setError}
+          fieldError={fieldErrors.images}
+        />
 
         <div className="rounded-[var(--radius-button)] border border-border bg-accent px-4 py-3 text-xs text-accent-foreground">
           <strong>Note:</strong> Your listing will be reviewed by an

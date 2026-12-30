@@ -2,9 +2,10 @@
 
 import * as React from "react"
 import { useParams, useRouter } from "next/navigation"
-import { AlertCircle, ArrowLeft, Save, X } from "lucide-react"
+import { AlertCircle, ArrowLeft, Save } from "lucide-react"
 import { toast } from "react-toastify"
 
+import { ListingImagesField } from "@/components/dashboard/listing-images-field"
 import {
   ErrorState,
   TableSkeleton,
@@ -65,7 +66,6 @@ function EditForm({
   const [condition, setCondition] = React.useState(listing.condition)
   const [price, setPrice] = React.useState(String(listing.price))
   const [location, setLocation] = React.useState(listing.location)
-  const [imageInput, setImageInput] = React.useState("")
   const [images, setImages] = React.useState<string[]>(listing.images)
 
   const [submitting, setSubmitting] = React.useState(false)
@@ -75,22 +75,6 @@ function EditForm({
   >({})
 
   const isSold = listing.status === "sold"
-
-  function handleAddImage() {
-    const url = imageInput.trim()
-    if (!url) return
-    if (images.length >= 8) {
-      setError("Maximum 8 images allowed.")
-      return
-    }
-    if (!/^https?:\/\//.test(url)) {
-      setError("Image must be a valid URL starting with http(s)://")
-      return
-    }
-    setImages((prev) => [...prev, url])
-    setImageInput("")
-    setError(null)
-  }
 
   function validate(): boolean {
     const errs: Record<string, string> = {}
@@ -118,6 +102,7 @@ function EditForm({
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError(null)
+
     if (!validate()) return
 
     setSubmitting(true)
@@ -291,78 +276,13 @@ function EditForm({
         </div>
       </div>
 
-      {/* Images */}
-      <div className="space-y-2">
-        <label htmlFor="edit-image-url" className={LABEL_CLASS}>
-          Images *{" "}
-          <span className="font-normal text-muted-foreground">
-            ({images.length}/8)
-          </span>
-        </label>
-
-        {!isSold && (
-          <div className="flex gap-2">
-            <input
-              id="edit-image-url"
-              type="url"
-              value={imageInput}
-              onChange={(e) => setImageInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault()
-                  handleAddImage()
-                }
-              }}
-              placeholder="https://example.com/photo.jpg"
-              className={INPUT_CLASS}
-            />
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleAddImage}
-              disabled={images.length >= 8}
-            >
-              Add
-            </Button>
-          </div>
-        )}
-
-        {fieldErrors.images && (
-          <p className="text-xs font-medium text-destructive">
-            {fieldErrors.images}
-          </p>
-        )}
-
-        {images.length > 0 && (
-          <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {images.map((url) => (
-              <li
-                key={url}
-                className="group relative aspect-square overflow-hidden rounded-[var(--radius-button)] border border-border bg-muted"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={url}
-                  alt="Listing preview"
-                  className="size-full object-cover"
-                />
-                {!isSold && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setImages((prev) => prev.filter((u) => u !== url))
-                    }
-                    aria-label="Remove image"
-                    className="absolute top-1 right-1 flex size-6 items-center justify-center rounded-full bg-card/90 text-destructive shadow-sm opacity-0 transition-opacity group-hover:opacity-100"
-                  >
-                    <X className="size-3.5" aria-hidden="true" />
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <ListingImagesField
+        images={images}
+        onChange={setImages}
+        onError={setError}
+        fieldError={fieldErrors.images}
+        disabled={isSold}
+      />
 
       <div className="flex justify-end gap-3 border-t border-border pt-5">
         <button
