@@ -12,10 +12,12 @@
 - **Backend API URL:** `https://bechedaw-backend-rouge.vercel.app`
 
 ### Test Credentials (All 3 Roles)
-*(Populate with your seeded/created production test accounts before final submission)*
-- **Admin:** `admin@bechedaw.com` / `Password123`
-- **Seller (Approved):** `seller@bechedaw.com` / `Password123`
-- **User (Buyer):** `buyer@bechedaw.com` / `Password123`
+
+_(Populate with your seeded/created production test accounts before final submission)_
+
+- **Admin:** `admin@gmail.com` / `Atik.12345`
+- **Seller (Approved):** `seller@gmail.com` / `Atik.12345`
+- **User (Buyer):** `user@gmail.com` / `Atik.12345`
 
 ---
 
@@ -44,6 +46,7 @@
 ## NPM Packages Used
 
 ### Dependencies (`web/package.json`)
+
 - `next` (`16.5.1`) — React framework (App Router)
 - `react` & `react-dom` (`19.3.1`) — UI library
 - `better-auth` (`^1.7.30`) — Better Auth React client & JWT client plugin
@@ -54,6 +57,7 @@
 - `@base-ui/react` (`^1.9.0`), `shadcn` (`^4.24.1`), `class-variance-authority` (`^0.7.1`), `cn` (`^0.5.2`), `tw-animate-css` (`^1.5.0`) — UI primitives and styling helpers
 
 ### Dev Dependencies
+
 - `typescript` (`^5`), `tailwindcss` (`^4`), `@tailwindcss/postcss` (`^4`), `eslint` (`^10`), `eslint-config-next` (`16.5.1`), `prettier` (`^3.10.2`), `prettier-plugin-tailwindcss` (`^0.8.1`), `@types/node`, `@types/react`, `@types/react-dom`
 
 ---
@@ -79,6 +83,7 @@ npm run dev
 ```
 
 Validation commands:
+
 ```bash
 npm run typecheck
 npm run lint
